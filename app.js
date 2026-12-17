@@ -4,41 +4,41 @@ const JEOPARDY_DATA = [
   {
     category: 'SPORT',
     questions: [
-      { points: 100, q: 'Hvem leder Premier League?', a: 'Quizmaster avgjør (avhenger av dagens tabell!)' },
-      { points: 200, q: 'Casper Ruud driver med hvilken idrett?', a: 'Tennis' },
-      { points: 300, q: 'Hvilket lag holder Morten med i NFL?', a: 'Quizmaster / Morten avgjør!' },
-      { points: 400, q: 'Hvilke tre sporter inngår i et triatlon?', a: 'Svømming, sykling og løping' },
-      { points: 500, q: 'Hvilken sport er den eneste som er spilt på månen?', a: 'Golf (Alan Shepard, Apollo 14 i 1971)' },
+      { points: 100, q: 'Hvilken norsk fotballspiller spiller spiss for Manchester City?', a: 'Erling Braut Haaland' },
+      { points: 200, q: 'Hvor mange spillere er det på banen samtidig fra ett lag i fotball (inkludert keeper)?', a: '11 spillere' },
+      { points: 300, q: 'Hvilken øvelse har den norske OL-mesteren Karsten Warholm blitt verdensberømt i?', a: '400 meter hekk (friidrett)' },
+      { points: 400, q: 'Hvilket land har vunnet flest VM-gull i fotball for herrer gjennom tidene?', a: 'Brasil (5 VM-gull)' },
+      { points: 500, q: 'Hvor langt er et offisielt maratonløp (nærmeste hele kilometer godkjennes)?', a: '42,195 km (42 km)' },
     ],
   },
   {
     category: 'FILM',
     questions: [
-      { points: 100, q: 'I hvilken serie finner vi karakteren Sheldon?', a: 'The Big Bang Theory (og Young Sheldon)' },
-      { points: 200, q: 'I hvilke filmer spiller Harrison Ford en arkeolog med pisk?', a: 'Indiana Jones' },
-      { points: 300, q: 'Hvem spiller den mannlige hovedrollen i Venom-filmene?', a: 'Tom Hardy' },
-      { points: 400, q: 'Hvem regisserte Avatar?', a: 'James Cameron' },
-      { points: 500, q: 'Hvilken film har vunnet flest Oscar gjennom tidene?', a: 'Ben-Hur, Titanic og Ringenes herre: Atter en konge (11 Oscar hver)' },
+      { points: 100, q: 'Hva heter snømannen som elsker sommer i Disney-filmen Frost (Frozen)?', a: 'Olaf' },
+      { points: 200, q: 'Hva heter trolldomsskolen Harry Potter går på?', a: 'Galtvort (Hogwarts)' },
+      { points: 300, q: 'Hvilken superhelt heter egentlig Peter Parker?', a: 'Spider-Man' },
+      { points: 400, q: 'Hvilken skuespiller spiller hovedrollen som Barbie i Barbie-filmen fra 2023?', a: 'Margot Robbie' },
+      { points: 500, q: 'Hvilken film fra 2023 handler om fysikeren bak atombomben og vant Oscar for beste film?', a: 'Oppenheimer (regi: Christopher Nolan)' },
     ],
   },
   {
     category: 'VITENSKAP',
     questions: [
-      { points: 100, q: 'Hvilket grunnstoff er nr. 2 i det periodiske systemet?', a: 'Helium (He)' },
-      { points: 200, q: 'Hvilket metall har kjemisk forkortelse Au?', a: 'Gull' },
-      { points: 300, q: 'Hvilket kjent stoff skjuler seg bak C6H12O6?', a: 'Glukose (druesukker)' },
-      { points: 400, q: 'Hvilke to grunnstoffer består vanlig bordsalt av?', a: 'Natrium og klor (NaCl)' },
-      { points: 500, q: 'Hvor mange grader celsius er null grader Kelvin?', a: '-273,15 °C' },
+      { points: 100, q: 'Hvilken planet i solsystemet kalles «den røde planeten»?', a: 'Mars' },
+      { points: 200, q: 'Hvilken gass puster vi mennesker inn som cellene våre er avhengige av for å leve?', a: 'Oksygen (O₂)' },
+      { points: 300, q: 'Hva kalles prosessen der planter bruker sollys til å lage sukker og oksygen?', a: 'Fotosyntese' },
+      { points: 400, q: 'Hvor mange kamre har menneskehjertet?', a: '4 kamre (to forkamre og to hjertekamre)' },
+      { points: 500, q: 'Hva er den omtrentlige lyshastigheten i vakuum (kilometer per sekund)?', a: 'Ca. 300 000 km/s (299 792 km/s)' },
     ],
   },
   {
     category: 'LETT BLANDING',
     questions: [
-      { points: 100, q: 'Hva heter den lille gutten som blir etterlatt hjemme i Hjemme Alene?', a: 'Kevin McCallister' },
-      { points: 200, q: 'Hva heter fetteren til Donald som bor hos Bestemor Duck?', a: 'Guffen' },
-      { points: 300, q: 'Hvilken høytid feires i USA en måned før jul?', a: 'Thanksgiving' },
-      { points: 400, q: 'Hva er Arachnophobia?', a: 'Fobi / frykt for edderkopper' },
-      { points: 500, q: 'Hvilket land er verdens nest største i areal?', a: 'Canada' },
+      { points: 100, q: 'Hva er hovedstaden i Japan?', a: 'Tokyo' },
+      { points: 200, q: 'Hvilket dataspill er verdens mest solgte spill gjennom tidene?', a: 'Minecraft' },
+      { points: 300, q: 'Hvor mange fylker har Norge i dag?', a: '15 fylker' },
+      { points: 400, q: 'Hvilket verdenshav er det største på jorda?', a: 'Stillehavet' },
+      { points: 500, q: 'Hva kalles tallsystemet datamaskiner bruker, der alt representeres med bare 0 og 1?', a: 'Det binære tallsystemet (totallssystemet)' },
     ],
   },
 ];
@@ -142,7 +142,7 @@ const NAV_GROUPS = [
 
 // ==================== STATE ====================
 
-const STORAGE_KEY = 'superquiz_state_v2';
+const STORAGE_KEY = 'superquiz_state_v3';
 
 function loadState() {
   try {

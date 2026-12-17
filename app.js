@@ -429,14 +429,25 @@ async function resolveSpotifyTrackUri(track) {
   if (track.spotifyUri) return track.spotifyUri;
   if (spotifyResolvedUris[track.num]) return spotifyResolvedUris[track.num];
   const token = await getValidSpotifyToken();
-  if (!token) return null;
-  const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(track.spotifyQuery)}&type=track&limit=1&market=from_token`, {
+  if (!token) throw new Error('Mangler Spotify-token (prøv å logge inn på nytt)');
+  const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(track.spotifyQuery)}&type=track&limit=1`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Spotify-søk feilet (${res.status}): ${txt.slice(0, 140)}`);
+  }
   const data = await res.json();
   const uri = data?.tracks?.items?.[0]?.uri || null;
-  if (uri) spotifyResolvedUris[track.num] = uri;
+  if (!uri) throw new Error(`Fant ingen låt for "${track.spotifyQuery}"`);
+  spotifyResolvedUris[track.num] = uri;
   return uri;
+}
+
+function setSpotifyStatus(msg) {
+  spotifyStatusText = msg;
+  const el = document.querySelector('.spotify-status span:last-child');
+  if (el) el.textContent = msg;
 }
 
 function parseSpotifyInput(input) {
@@ -1049,65 +1060,101 @@ function renderMusic(slide) {
 
     if (isSpotify) {
       playBtn.addEventListener('click', async () => {
-        if (!getSpotifyAuth()) {
-          alert('Klikk på «Logg inn med Spotify» øverst først!');
-          return;
-        }
-        if (!spotifyDeviceId) {
-          alert('Spotify-spilleren kobler seg til — vent et par sekunder og prøv igjen!');
-          return;
-        }
-        if (activeAudio && activeAudio !== 'spotify') {
-          activeAudio.pause();
-          activeAudio = null;
-        }
-        if (activeAudio === 'spotify' && activeTrackNum === t.num) {
-          if (spotifyIsPlaying) {
-            await spotifyPlayer.pause();
-            spotifyIsPlaying = false;
-          } else {
-            await spotifyPlayer.resume();
-            spotifyIsPlaying = true;
+        try {
+          if (!getSpotifyAuth()) {
+            setSpotifyStatus('Klikk på «Logg inn med Spotify» øverst først!');
+            return;
           }
-          syncAllTrackCards();
-          return;
-        }
+          if (!spotifyDeviceId || !spotifyPlayer) {
+            setSpotifyStatus('Spotify-spilleren kobler seg til — vent et par sekunder og prøv igjen!');
+            return;
+          }
+          // CRITICAL: Unlock browser audio element synchronously on user click
+          if (typeof spotifyPlayer.activateElement === 'function') {
+            await spotifyPlayer.activateElement();
+          }
 
-        const token = await getValidSpotifyToken();
-        const uri = await resolveSpotifyTrackUri(t);
-        if (!token || !uri) {
-          alert('Fant ikke låten på Spotify — sjekk at du er innlogget eller lim inn en direkte Spotify-lenke med «Bytt».');
-          return;
-        }
-        activeAudio = 'spotify';
-        activeTrackNum = t.num;
-        spotifyCurrentUri = uri;
-
-        const playRes = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${spotifyDeviceId}`, {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ uris: [uri], position_ms: 0 }),
-        });
-        if (!playRes.ok) {
-          const err = await playRes.text();
-          alert(`Spotify-avspilling feilet (${playRes.status}). Sjekk at kontoen har Spotify Premium og at Redirect URI er lagt inn.\n${err}`);
-          return;
-        }
-        spotifyIsPlaying = true;
-        if (spotifyPollInterval) clearInterval(spotifyPollInterval);
-        spotifyPollInterval = setInterval(async () => {
-          if (!spotifyPlayer || !spotifyIsPlaying) return;
-          const st = await spotifyPlayer.getCurrentState();
-          if (st) {
-            spotifyPosMs = st.position || 0;
-            spotifyDurMs = st.duration || 0;
+          if (activeAudio && activeAudio !== 'spotify') {
+            activeAudio.pause();
+            activeAudio = null;
+          }
+          if (activeAudio === 'spotify' && activeTrackNum === t.num) {
+            if (spotifyIsPlaying) {
+              await spotifyPlayer.pause();
+              spotifyIsPlaying = false;
+              setSpotifyStatus('Pauset');
+            } else {
+              await spotifyPlayer.resume();
+              spotifyIsPlaying = true;
+              setSpotifyStatus(`Spiller ${t.label}...`);
+            }
             syncAllTrackCards();
+            return;
           }
-        }, 500);
-        syncAllTrackCards();
+
+          setSpotifyStatus(`Laster ${t.label} fra Spotify...`);
+          const token = await getValidSpotifyToken();
+          if (!token) {
+            setSpotifyStatus('Økten utløp — logg inn med Spotify på nytt');
+            return;
+          }
+          const uri = await resolveSpotifyTrackUri(t);
+          activeAudio = 'spotify';
+          activeTrackNum = t.num;
+          spotifyCurrentUri = uri;
+
+          const startPlay = () => fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(spotifyDeviceId)}`, {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ uris: [uri], position_ms: 0 }),
+          });
+
+          let playRes = await startPlay();
+          if (playRes.status === 404) {
+            // Transfer playback to browser device first, then retry
+            await fetch('https://api.spotify.com/v1/me/player', {
+              method: 'PUT',
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ device_ids: [spotifyDeviceId], play: false }),
+            });
+            await new Promise(r => setTimeout(r, 350));
+            playRes = await startPlay();
+          }
+
+          if (!playRes.ok) {
+            const err = await playRes.text();
+            activeAudio = null;
+            activeTrackNum = null;
+            setSpotifyStatus(`Spotify-feil (${playRes.status}): ${err.slice(0, 140)}`);
+            syncAllTrackCards();
+            return;
+          }
+
+          spotifyIsPlaying = true;
+          setSpotifyStatus(`Spiller ${t.label} (Spotify Premium)`);
+          if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+          spotifyPollInterval = setInterval(async () => {
+            if (!spotifyPlayer || !spotifyIsPlaying) return;
+            const st = await spotifyPlayer.getCurrentState();
+            if (st) {
+              spotifyPosMs = st.position || 0;
+              spotifyDurMs = st.duration || 0;
+              syncAllTrackCards();
+            }
+          }, 500);
+          syncAllTrackCards();
+        } catch (err) {
+          activeAudio = null;
+          activeTrackNum = null;
+          setSpotifyStatus(`Feil: ${err?.message || err}`);
+          syncAllTrackCards();
+        }
       });
 
       restartBtn.addEventListener('click', () => {

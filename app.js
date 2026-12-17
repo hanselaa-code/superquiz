@@ -5,7 +5,7 @@ const JEOPARDY_DATA = [
     category: 'SPORT',
     questions: [
       { points: 100, q: 'Hvilken norsk fotballspiller spiller spiss for Manchester City?', a: 'Erling Braut Haaland' },
-      { points: 200, q: 'Hvor mange spillere er det på banen samtidig fra ett lag i fotball (inkludert keeper)?', a: '11 spillere' },
+      { points: 200, q: 'Hvor mange poeng gir en Touchdown i amerikansk fotball?', a: '6 poeng' },
       { points: 300, q: 'Hvilken øvelse har den norske OL-mesteren Karsten Warholm blitt verdensberømt i?', a: '400 meter hekk (friidrett)' },
       { points: 400, q: 'Hvilket land har vunnet flest VM-gull i fotball for herrer gjennom tidene?', a: 'Brasil (5 VM-gull)' },
       { points: 500, q: 'Hvor langt er et offisielt maratonløp (nærmeste hele kilometer godkjennes)?', a: '42,195 km (42 km)' },

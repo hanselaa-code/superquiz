@@ -120,6 +120,7 @@ const SLIDES = [
       { num: 6, label: 'Nummer 6', spotifyQuery: 'Cornfield Chase Hans Zimmer', answer: 'Interstellar 🚀' },
     ],
   },
+  { id: 'ranking', group: 'Rangering', type: 'ranking' },
   {
     id: 'finale',
     group: 'Finale',
@@ -130,6 +131,84 @@ const SLIDES = [
   },
 ];
 
+const RANKING_CATEGORIES = [
+  {
+    id: 'movies-2026',
+    tab: '🎬 Film 2026',
+    title: 'Mest innspilte penger – Film i 2026',
+    leftLabel: '1. plass (Mest innspilt)',
+    rightLabel: '6. plass (Minst av disse)',
+    items: [
+      { id: 'm1', rank: 1, name: 'Spider-Man: Brand New Day', stat: '~2,54 mrd. $', emoji: '🕷️', c1: '#b91c1c', c2: '#1d4ed8', tag: 'SONY / MARVEL' },
+      { id: 'm2', rank: 2, name: 'The Odyssey', stat: '~1,81 mrd. $', emoji: '⛵', c1: '#92400e', c2: '#1e3a8a', tag: 'CHRISTOPHER NOLAN' },
+      { id: 'm3', rank: 3, name: 'Toy Story 5', stat: '~1,15 mrd. $', emoji: '🤠', c1: '#d97706', c2: '#0284c7', tag: 'DISNEY / PIXAR' },
+      { id: 'm4', rank: 4, name: 'Michael', stat: '~1,03 mrd. $', emoji: '🎤', c1: '#7e22ce', c2: '#111827', tag: 'BIOPIC' },
+      { id: 'm5', rank: 5, name: 'The Super Mario Galaxy Movie', stat: '~1,01 mrd. $', emoji: '⭐', c1: '#dc2626', c2: '#4f46e5', tag: 'NINTENDO' },
+      { id: 'm6', rank: 6, name: 'The Devil Wears Prada 2', stat: '~693 mill. $', emoji: '👠', c1: '#be123c', c2: '#1f2937', tag: '20TH CENTURY' },
+    ],
+  },
+  {
+    id: 'spotify-2026',
+    tab: '🎵 Spotify 2026',
+    title: 'Mest strømmet på Spotify i 2026',
+    leftLabel: '1. plass (Mest strømmet)',
+    rightLabel: '6. plass',
+    items: [
+      { id: 's1', rank: 1, name: 'Bad Bunny', stat: '#1 · 19,5 mrd.+ streams', emoji: '🐰', c1: '#16a34a', c2: '#064e3b', tag: 'SPOTIFY #1' },
+      { id: 's2', rank: 2, name: 'Drake', stat: '#2 globalt', emoji: '🦉', c1: '#ca8a04', c2: '#1e293b', tag: 'HIP-HOP' },
+      { id: 's3', rank: 3, name: 'Taylor Swift', stat: '#3 globalt', emoji: '✨', c1: '#ec4899', c2: '#4c1d95', tag: 'POP' },
+      { id: 's4', rank: 4, name: 'The Weeknd', stat: '#4 globalt', emoji: '🌙', c1: '#dc2626', c2: '#0f172a', tag: 'R&B / POP' },
+      { id: 's5', rank: 5, name: 'BTS', stat: '#5 globalt', emoji: '💜', c1: '#7c3aed', c2: '#1e1b4b', tag: 'K-POP' },
+      { id: 's6', rank: 6, name: 'Justin Bieber', stat: '#6 globalt', emoji: '🎧', c1: '#0284c7', c2: '#1e293b', tag: 'POP' },
+    ],
+  },
+  {
+    id: 'celebs-2026',
+    tab: '📸 Kjendis 2026',
+    title: 'Mest avbildet / omtalt kjendis i 2026',
+    leftLabel: '1. plass (Mest omtalt)',
+    rightLabel: '6. plass',
+    items: [
+      { id: 'c1', rank: 1, name: 'Taylor Swift', stat: '#1 i 2026', emoji: '📸', c1: '#db2777', c2: '#581c87', tag: 'MUSIKK' },
+      { id: 'c2', rank: 2, name: 'Bad Bunny', stat: '#2 i 2026', emoji: '🌟', c1: '#ea580c', c2: '#7c2d12', tag: 'SUPER BOWL / GALA' },
+      { id: 'c3', rank: 3, name: 'Cristiano Ronaldo', stat: '#3 i 2026', emoji: '⚽', c1: '#b91c1c', c2: '#065f46', tag: 'FOTBALL' },
+      { id: 'c4', rank: 4, name: 'Lionel Messi', stat: '#4 i 2026', emoji: '🏆', c1: '#0284c7', c2: '#1e3a8a', tag: 'FOTBALL' },
+      { id: 'c5', rank: 5, name: 'Beyoncé', stat: '#5 i 2026', emoji: '👑', c1: '#d97706', c2: '#312e81', tag: 'RØD LØPER' },
+      { id: 'c6', rank: 6, name: 'Dua Lipa', stat: '#6 i 2026', emoji: '💎', c1: '#0891b2', c2: '#4c1d95', tag: 'MOTE & MUSIKK' },
+    ],
+  },
+  {
+    id: 'goals-2026',
+    tab: '⚽ Mål 2026',
+    title: 'Flest scoret mål i 2026 (fotballspiller så langt)',
+    leftLabel: '1. plass (Flest mål)',
+    rightLabel: '6. plass',
+    items: [
+      { id: 'g1', rank: 1, name: 'Harry Kane', stat: '56 mål i 2026', emoji: '⚽', c1: '#dc2626', c2: '#7f1d1d', tag: 'BAYERN · #9' },
+      { id: 'g2', rank: 2, name: 'Kylian Mbappé', stat: '46 mål i 2026', emoji: '⚡', c1: '#1d4ed8', c2: '#1e293b', tag: 'REAL MADRID · #9' },
+      { id: 'g3', rank: 3, name: 'Erling Braut Haaland', stat: '42 mål i 2026', emoji: '🤖', c1: '#38bdf8', c2: '#0c4a6e', tag: 'MAN CITY · #9' },
+      { id: 'g4', rank: 4, name: 'Lionel Messi', stat: '36 mål i 2026', emoji: '🐐', c1: '#ec4899', c2: '#831843', tag: 'INTER MIAMI · #10' },
+      { id: 'g5', rank: 5, name: 'Raphinha', stat: '29 mål i 2026', emoji: '🔥', c1: '#1e40af', c2: '#991b1b', tag: 'BARCELONA · #11' },
+      { id: 'g6', rank: 6, name: 'Lamine Yamal', stat: '24 mål i 2026', emoji: '🌟', c1: '#991b1b', c2: '#1e3a8a', tag: 'BARCELONA · #19' },
+    ],
+  },
+  {
+    id: 'netflix-2026',
+    tab: '📺 Netflix 2026',
+    title: 'Mest sette serie på Netflix i 2026',
+    leftLabel: '1. plass (Flest visninger)',
+    rightLabel: '6. plass',
+    items: [
+      { id: 'n1', rank: 1, name: 'His & Hers', stat: '104,0 mill. visninger', emoji: '🔍', c1: '#b91c1c', c2: '#111827', tag: 'THRILLER' },
+      { id: 'n2', rank: 2, name: 'Bridgerton (Sesong 4)', stat: '100,2 mill. visninger', emoji: '💐', c1: '#0284c7', c2: '#4c1d95', tag: 'DRAMA' },
+      { id: 'n3', rank: 3, name: 'I Will Find You', stat: '63,9 mill. visninger', emoji: '🕵️', c1: '#334155', c2: '#0f172a', tag: 'HARLAN COBEN' },
+      { id: 'n4', rank: 4, name: 'Stranger Things (Sesong 5)', stat: '55,6 mill. visninger', emoji: '🚲', c1: '#991b1b', c2: '#1e1b4b', tag: 'SCI-FI' },
+      { id: 'n5', rank: 5, name: 'One Piece (Sesong 2)', stat: '47,3 mill. visninger', emoji: '🏴‍☠️', c1: '#ea580c', c2: '#0369a1', tag: 'EVENTYR' },
+      { id: 'n6', rank: 6, name: 'The Night Agent (Sesong 3)', stat: '36,1 mill. visninger', emoji: '📞', c1: '#0f766e', c2: '#0f172a', tag: 'ACTION' },
+    ],
+  },
+];
+
 const NAV_GROUPS = [
   { label: 'Start', slideIndex: 0 },
   { label: '1 Minutt', slideIndex: 1 },
@@ -137,7 +216,8 @@ const NAV_GROUPS = [
   { label: 'Kjendiser', slideIndex: 7 },
   { label: 'Jeopardy', slideIndex: 12 },
   { label: 'Filmmusikk', slideIndex: 13 },
-  { label: 'Finale', slideIndex: 14 },
+  { label: 'Rangering', slideIndex: 14 },
+  { label: 'Finale', slideIndex: 15 },
 ];
 
 // ==================== STATE ====================
@@ -579,6 +659,7 @@ function render() {
   else if (slide.type === 'celeb') renderCeleb(slide);
   else if (slide.type === 'jeopardy') renderJeopardy();
   else if (slide.type === 'music') renderMusic(slide);
+  else if (slide.type === 'ranking') renderRanking();
   else if (slide.type === 'finale') renderFinale(slide);
 }
 
@@ -598,6 +679,7 @@ function renderStart() {
           <span class="hero-round-chip">🎭 Hvilke kjendiser?</span>
           <span class="hero-round-chip">🏆 Jeopardy 100–500</span>
           <span class="hero-round-chip">🎵 Filmmusikk</span>
+          <span class="hero-round-chip">📊 Rangering 2026</span>
           <span class="hero-round-chip">🔥 Finale</span>
         </div>
         <button class="btn-gold large" id="startQuizBtn">Start Superquiz →</button>
@@ -1224,7 +1306,277 @@ function renderMusic(slide) {
   syncAllTrackCards();
 }
 
-// 15. FINALE SLIDE
+// ==================== RANGERING (DRAG & DROP) ====================
+let activeRankCatIdx = 0;
+let selectedRankCardId = null;
+const rankingState = {};
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getRankState(cat) {
+  if (!rankingState[cat.id]) {
+    rankingState[cat.id] = {
+      deck: shuffleArray(cat.items.map(i => i.id)),
+      slots: [null, null, null, null, null, null],
+      checked: false,
+    };
+  }
+  return rankingState[cat.id];
+}
+
+function buildCardArtSvg(item) {
+  const safeTag = item.tag.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 130">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${item.c1}"/>
+        <stop offset="100%" stop-color="${item.c2}"/>
+      </linearGradient>
+      <radialGradient id="s" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+    </defs>
+    <rect width="240" height="130" fill="url(#g)"/>
+    <rect width="240" height="130" fill="url(#s)"/>
+    <circle cx="205" cy="25" r="46" fill="rgba(255,255,255,0.08)"/>
+    <circle cx="30" cy="115" r="38" fill="rgba(0,0,0,0.18)"/>
+    <text x="120" y="76" text-anchor="middle" font-size="52">${item.emoji}</text>
+    <rect x="14" y="10" rx="6" ry="6" width="128" height="20" fill="rgba(0,0,0,0.42)"/>
+    <text x="22" y="24" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="10" fill="#ffe285" letter-spacing="1">${safeTag}</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function placeRankCard(cat, cardId, targetSlotIdx) {
+  const rs = getRankState(cat);
+  rs.checked = false;
+
+  // Find current location of cardId
+  const fromDeckIdx = rs.deck.indexOf(cardId);
+  const fromSlotIdx = rs.slots.indexOf(cardId);
+
+  if (targetSlotIdx === -1) {
+    // Move back to deck
+    if (fromSlotIdx !== -1) {
+      rs.slots[fromSlotIdx] = null;
+      rs.deck.push(cardId);
+    }
+    return;
+  }
+
+  const existingInTarget = rs.slots[targetSlotIdx];
+  if (fromDeckIdx !== -1) {
+    rs.deck.splice(fromDeckIdx, 1);
+    rs.slots[targetSlotIdx] = cardId;
+    if (existingInTarget) rs.deck.push(existingInTarget);
+  } else if (fromSlotIdx !== -1 && fromSlotIdx !== targetSlotIdx) {
+    rs.slots[targetSlotIdx] = cardId;
+    rs.slots[fromSlotIdx] = existingInTarget || null;
+  }
+}
+
+function renderRanking() {
+  const cat = RANKING_CATEGORIES[activeRankCatIdx];
+  const rs = getRankState(cat);
+  const itemById = Object.fromEntries(cat.items.map(i => [i.id, i]));
+
+  const tabsHtml = RANKING_CATEGORIES.map((c, idx) => `
+    <button class="rank-cat-tab ${idx === activeRankCatIdx ? 'active' : ''}" data-rcat="${idx}">${c.tab}</button>
+  `).join('');
+
+  const cardHtml = (itemId, slotIdx) => {
+    const item = itemById[itemId];
+    let statusClass = '';
+    let statHtml = '';
+    if (rs.checked && slotIdx !== -1) {
+      const isRight = item.rank === slotIdx + 1;
+      statusClass = isRight ? 'correct' : 'wrong';
+      statHtml = `<div class="rank-card-stat">${isRight ? '✓ ' : `✕ (#${item.rank}) · `}${escapeHtml(item.stat)}</div>`;
+    }
+    const isSel = selectedRankCardId === itemId ? 'selected' : '';
+    return `
+      <div class="rank-card ${statusClass} ${isSel}" draggable="true" data-card-id="${item.id}">
+        <div class="rank-card-art">
+          <img src="${buildCardArtSvg(item)}" alt="${escapeHtml(item.name)}" draggable="false" />
+        </div>
+        <div class="rank-card-body">
+          <div class="rank-card-title">${escapeHtml(item.name)}</div>
+          ${statHtml}
+        </div>
+      </div>
+    `;
+  };
+
+  const deckHtml = rs.deck.length
+    ? rs.deck.map(id => cardHtml(id, -1)).join('')
+    : `<div class="rank-deck-empty">Alle 6 kort er plassert på linjen! Trykk «Sjekk svar» eller dra kort for å bytte plass.</div>`;
+
+  const slotsHtml = rs.slots.map((id, idx) => `
+    <div class="rank-slot ${selectedRankCardId ? 'clickable-target' : ''}" data-slot="${idx}">
+      <div class="rank-slot-num">#${idx + 1}</div>
+      ${id ? cardHtml(id, idx) : `<div class="rank-slot-placeholder">Dra kort hit</div>`}
+    </div>
+  `).join('');
+
+  let resultBannerHtml = '';
+  if (rs.checked) {
+    const correctCount = rs.slots.filter((id, idx) => id && itemById[id].rank === idx + 1).length;
+    resultBannerHtml = `<div class="rank-result-banner">Resultat: ${correctCount} av 6 på riktig plass! (${correctCount * 100} poeng)</div>`;
+  }
+
+  const allPlaced = rs.slots.every(Boolean);
+
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <div class="rank-cat-tabs">${tabsHtml}</div>
+      <h2 class="slide-heading" style="margin-bottom:4px">${escapeHtml(cat.title)}</h2>
+      <p class="slide-subtitle" style="margin-bottom:12px">Dra de 6 spillkortene til riktig plass på linjen (eller klikk på et kort og deretter en plass)</p>
+
+      ${resultBannerHtml}
+
+      <div class="rank-deck" id="rankDeck">${deckHtml}</div>
+
+      <div class="rank-line-header">
+        <span>${escapeHtml(cat.leftLabel)}</span>
+        <span class="rank-line-arrow"></span>
+        <span>${escapeHtml(cat.rightLabel)}</span>
+      </div>
+
+      <div class="rank-slots" id="rankSlots">${slotsHtml}</div>
+
+      <div class="controls-row" style="margin-top:6px">
+        <button class="btn-gold" id="rankCheckBtn" ${allPlaced ? '' : 'style="opacity:0.65"'}>Sjekk svar</button>
+        <button class="btn-outline" id="rankSolveBtn">Vis riktig rekkefølge</button>
+        <button class="btn-ghost" id="rankResetBtn">↺ Bland på nytt</button>
+      </div>
+    </div>
+  `;
+
+  // Category switch
+  stageEl.querySelectorAll('.rank-cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeRankCatIdx = Number(btn.dataset.rcat);
+      selectedRankCardId = null;
+      renderRanking();
+    });
+  });
+
+  // Drag & click on cards
+  stageEl.querySelectorAll('.rank-card').forEach(cardEl => {
+    const cid = cardEl.dataset.cardId;
+    cardEl.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', cid);
+      e.dataTransfer.effectAllowed = 'move';
+      cardEl.classList.add('dragging');
+    });
+    cardEl.addEventListener('dragend', () => {
+      cardEl.classList.remove('dragging');
+    });
+    cardEl.addEventListener('click', e => {
+      e.stopPropagation();
+      if (selectedRankCardId && selectedRankCardId !== cid) {
+        // Swap with clicked card's slot if it's in a slot
+        const targetSlot = rs.slots.indexOf(cid);
+        if (targetSlot !== -1) {
+          placeRankCard(cat, selectedRankCardId, targetSlot);
+          selectedRankCardId = null;
+          renderRanking();
+          return;
+        }
+      }
+      selectedRankCardId = selectedRankCardId === cid ? null : cid;
+      renderRanking();
+    });
+  });
+
+  // Drop zones: slots
+  stageEl.querySelectorAll('.rank-slot').forEach(slotEl => {
+    const slotIdx = Number(slotEl.dataset.slot);
+    slotEl.addEventListener('dragover', e => {
+      e.preventDefault();
+      slotEl.classList.add('drag-over');
+    });
+    slotEl.addEventListener('dragleave', () => slotEl.classList.remove('drag-over'));
+    slotEl.addEventListener('drop', e => {
+      e.preventDefault();
+      slotEl.classList.remove('drag-over');
+      const cid = e.dataTransfer.getData('text/plain');
+      if (cid && itemById[cid]) {
+        placeRankCard(cat, cid, slotIdx);
+        selectedRankCardId = null;
+        renderRanking();
+      }
+    });
+    slotEl.addEventListener('click', () => {
+      if (selectedRankCardId) {
+        placeRankCard(cat, selectedRankCardId, slotIdx);
+        selectedRankCardId = null;
+        renderRanking();
+      }
+    });
+  });
+
+  // Drop zone: deck (move card back)
+  const deckEl = document.getElementById('rankDeck');
+  deckEl.addEventListener('dragover', e => {
+    e.preventDefault();
+    deckEl.classList.add('drag-over');
+  });
+  deckEl.addEventListener('dragleave', () => deckEl.classList.remove('drag-over'));
+  deckEl.addEventListener('drop', e => {
+    e.preventDefault();
+    deckEl.classList.remove('drag-over');
+    const cid = e.dataTransfer.getData('text/plain');
+    if (cid && itemById[cid]) {
+      placeRankCard(cat, cid, -1);
+      selectedRankCardId = null;
+      renderRanking();
+    }
+  });
+  deckEl.addEventListener('click', () => {
+    if (selectedRankCardId) {
+      placeRankCard(cat, selectedRankCardId, -1);
+      selectedRankCardId = null;
+      renderRanking();
+    }
+  });
+
+  // Action buttons
+  document.getElementById('rankCheckBtn').addEventListener('click', () => {
+    if (!rs.slots.every(Boolean)) {
+      alert('Plasser alle 6 kortene på linjen først!');
+      return;
+    }
+    rs.checked = true;
+    const correctCount = rs.slots.filter((id, idx) => itemById[id].rank === idx + 1).length;
+    if (correctCount === 6) launchConfetti();
+    renderRanking();
+  });
+
+  document.getElementById('rankSolveBtn').addEventListener('click', () => {
+    rs.deck = [];
+    rs.slots = [...cat.items].sort((a, b) => a.rank - b.rank).map(i => i.id);
+    rs.checked = true;
+    selectedRankCardId = null;
+    renderRanking();
+  });
+
+  document.getElementById('rankResetBtn').addEventListener('click', () => {
+    delete rankingState[cat.id];
+    selectedRankCardId = null;
+    renderRanking();
+  });
+}
+
+// 16. FINALE SLIDE
 function renderFinale(slide) {
   stageEl.innerHTML = `
     <div class="slide-container">

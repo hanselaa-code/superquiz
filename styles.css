@@ -857,6 +857,232 @@ body {
   to { transform: scale(1); opacity: 1; }
 }
 
+/* ==================== RANGERING (DRAG & DROP) ==================== */
+.rank-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.rank-cat-tab {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.rank-cat-tab:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: var(--text-main);
+}
+.rank-cat-tab.active {
+  background: rgba(245, 197, 66, 0.18);
+  border-color: var(--border-gold);
+  color: var(--gold-light);
+}
+
+.rank-deck {
+  width: 100%;
+  min-height: 158px;
+  background: rgba(8, 14, 32, 0.55);
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.rank-deck.drag-over {
+  border-color: var(--gold);
+  background: rgba(245, 197, 66, 0.08);
+}
+.rank-deck-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.rank-line-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+.rank-line-arrow {
+  flex: 1;
+  height: 2px;
+  margin: 0 14px;
+  background: linear-gradient(90deg, var(--gold) 0%, rgba(245, 197, 66, 0.2) 100%);
+  border-radius: 2px;
+}
+
+.rank-slots {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.rank-slot {
+  background: rgba(14, 24, 56, 0.78);
+  border: 2px dashed rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  min-height: 188px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+.rank-slot.drag-over {
+  border-color: var(--gold);
+  border-style: solid;
+  background: rgba(245, 197, 66, 0.14);
+  transform: translateY(-2px);
+}
+.rank-slot.clickable-target {
+  border-color: var(--gold);
+  cursor: pointer;
+}
+.rank-slot-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--gold);
+  margin-bottom: 6px;
+  letter-spacing: 0.04em;
+}
+.rank-slot-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.76rem;
+  color: rgba(148, 163, 184, 0.65);
+  padding: 8px;
+}
+
+.rank-card {
+  width: 100%;
+  flex: 1;
+  background: linear-gradient(160deg, #1a2957 0%, #0d1633 100%);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 13px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  user-select: none;
+}
+.rank-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 12px 26px rgba(245, 197, 66, 0.22);
+}
+.rank-card:active { cursor: grabbing; }
+.rank-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.96);
+}
+.rank-card.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.45);
+}
+.rank-card.correct {
+  border-color: #22c55e;
+  box-shadow: 0 0 22px rgba(34, 197, 94, 0.35);
+}
+.rank-card.wrong {
+  border-color: #ef4444;
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+.rank-card-art {
+  width: 100%;
+  height: 92px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rank-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rank-card-body {
+  padding: 8px 8px 9px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  flex: 1;
+}
+.rank-card-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  line-height: 1.22;
+  color: #ffffff;
+}
+.rank-card-stat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #86efac;
+  margin-top: 2px;
+}
+.rank-card.wrong .rank-card-stat {
+  color: #fca5a5;
+}
+.rank-result-banner {
+  margin-bottom: 10px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.16);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  animation: fadeSlideIn 0.22s ease;
+}
+
+@media (max-width: 980px) {
+  .rank-deck, .rank-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .rank-deck, .rank-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ==================== BOTTOM BAR ==================== */
 .bottombar {
   position: relative;

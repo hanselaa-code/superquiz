@@ -112,7 +112,7 @@ const SLIDES = [
     group: 'Filmmusikk',
     type: 'music',
     tracks: [
-      { num: 1, label: 'Nummer 1', src: 'assets/track1.mp3' },
+      { num: 1, label: 'Nummer 1', youtubeId: 'yRh-dzrI4Z4', answer: 'Pirates of the Caribbean 🏴‍☠️' },
       { num: 2, label: 'Nummer 2', src: 'assets/track2.mp3' },
       { num: 3, label: 'Nummer 3', src: 'assets/track3.mp3' },
       { num: 4, label: 'Nummer 4', src: 'assets/track4.mp3' },
@@ -185,6 +185,87 @@ const timerAudioStop = new Audio('assets/audio2.wav');
 let activeAudio = null;
 let activeTrackNum = null;
 const trackAudios = {};
+const trackAnswerShown = {};
+
+// YouTube IFrame API state
+let ytPlayer = null;
+let ytReady = false;
+let ytLoadedVideoId = null;
+let ytPollInterval = null;
+
+window.onYouTubeIframeAPIReady = function () {
+  const host = document.getElementById('ytPlayerHost');
+  if (!host || !window.YT) return;
+  ytPlayer = new YT.Player('ytPlayerHost', {
+    width: '240',
+    height: '135',
+    playerVars: {
+      controls: 0,
+      disablekb: 1,
+      modestbranding: 1,
+      rel: 0,
+      origin: window.location.origin,
+    },
+    events: {
+      onReady: () => { ytReady = true; },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.ENDED) {
+          stopYouTube();
+          syncAllTrackCards();
+        } else if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED) {
+          syncAllTrackCards();
+        }
+      },
+    },
+  });
+};
+
+function stopYouTube() {
+  if (ytPollInterval) {
+    clearInterval(ytPollInterval);
+    ytPollInterval = null;
+  }
+  if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
+    try { ytPlayer.pauseVideo(); } catch (_) {}
+  }
+  if (activeAudio === 'youtube') {
+    activeAudio = null;
+    activeTrackNum = null;
+  }
+}
+
+function syncAllTrackCards() {
+  const slide = SLIDES[state.currentSlide];
+  if (!slide || slide.type !== 'music') return;
+  slide.tracks.forEach(t => {
+    const card = document.getElementById(`trackCard-${t.num}`);
+    if (!card) return;
+    const playBtn = card.querySelector(`[data-play="${t.num}"]`);
+    const seek = document.getElementById(`trackSeek-${t.num}`);
+    const timeEl = document.getElementById(`trackTime-${t.num}`);
+
+    if (t.youtubeId) {
+      const isPlaying = activeAudio === 'youtube' && activeTrackNum === t.num && ytReady && ytPlayer?.getPlayerState?.() === YT.PlayerState.PLAYING;
+      card.classList.toggle('playing', isPlaying);
+      playBtn.textContent = isPlaying ? '⏸' : '▶';
+      if (ytReady && ytLoadedVideoId === t.youtubeId && typeof ytPlayer.getDuration === 'function') {
+        const dur = ytPlayer.getDuration() || 0;
+        const cur = ytPlayer.getCurrentTime() || 0;
+        timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+        if (dur > 0) seek.value = (cur / dur) * 100;
+      }
+    } else if (trackAudios[t.num]) {
+      const audio = trackAudios[t.num];
+      const dur = audio.duration || 0;
+      const cur = audio.currentTime || 0;
+      timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+      if (dur > 0) seek.value = (cur / dur) * 100;
+      const isPlaying = !audio.paused && activeTrackNum === t.num;
+      card.classList.toggle('playing', isPlaying);
+      playBtn.textContent = isPlaying ? '⏸' : '▶';
+    }
+  });
+}
 
 let activeModalCell = null; // { catIdx, rowIdx }
 
@@ -226,9 +307,13 @@ function stopAllMedia() {
     timerRunning = false;
   }
   if (activeAudio) {
-    activeAudio.pause();
-    activeAudio = null;
-    activeTrackNum = null;
+    if (activeAudio === 'youtube') {
+      stopYouTube();
+    } else {
+      activeAudio.pause();
+      activeAudio = null;
+      activeTrackNum = null;
+    }
   }
 }
 
@@ -658,14 +743,16 @@ function formatAudioTime(sec) {
 }
 
 function renderMusic(slide) {
-  const cardsHtml = slide.tracks.map(t => `
+  const cardsHtml = slide.tracks.map(t => {
+    const isAnsShown = !!trackAnswerShown[t.num];
+    return `
     <div class="track-card" id="trackCard-${t.num}">
       <div class="track-top">
         <div class="track-title-group">
           <button class="play-circle-btn" data-play="${t.num}" aria-label="Spill av ${t.label}">▶</button>
           <div>
             <div class="track-name">${t.label}</div>
-            <div class="track-time" id="trackTime-${t.num}">0:00 / 0:00</div>
+            <div class="track-time" id="trackTime-${t.num}">${t.youtubeId ? 'YouTube-lyd (skjult tittel)' : '0:00 / 0:00'}</div>
           </div>
         </div>
         <div class="eq-bars" aria-hidden="true">
@@ -676,8 +763,16 @@ function renderMusic(slide) {
         <input class="track-seek" type="range" min="0" max="100" value="0" step="0.1" id="trackSeek-${t.num}" />
         <button class="track-restart-btn" data-restart="${t.num}" title="Start fra begynnelsen">↺</button>
       </div>
+      ${t.answer ? `
+        <div class="track-footer-row">
+          <span class="track-badge">YouTube</span>
+          ${isAnsShown ? `<span class="track-answer-text">${t.answer}</span>` : ''}
+          <button class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" data-ans="${t.num}">${isAnsShown ? 'Skjul fasit' : 'Vis fasit'}</button>
+        </div>
+      ` : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 
   stageEl.innerHTML = `
     <div class="slide-container">
@@ -688,48 +783,86 @@ function renderMusic(slide) {
   `;
 
   slide.tracks.forEach(t => {
+    const card = document.getElementById(`trackCard-${t.num}`);
+    const playBtn = card.querySelector(`[data-play="${t.num}"]`);
+    const restartBtn = card.querySelector(`[data-restart="${t.num}"]`);
+    const seek = document.getElementById(`trackSeek-${t.num}`);
+    const ansBtn = card.querySelector(`[data-ans="${t.num}"]`);
+
+    if (ansBtn) {
+      ansBtn.addEventListener('click', () => {
+        trackAnswerShown[t.num] = !trackAnswerShown[t.num];
+        renderMusic(slide);
+      });
+    }
+
+    if (t.youtubeId) {
+      playBtn.addEventListener('click', () => {
+        if (!ytReady || !ytPlayer) {
+          alert('YouTube-spilleren laster fortsatt — vent ett sekund og prøv igjen!');
+          return;
+        }
+        // Pause any local MP3
+        if (activeAudio && activeAudio !== 'youtube') {
+          activeAudio.pause();
+          activeAudio = null;
+        }
+        const isThisPlaying = activeAudio === 'youtube' && activeTrackNum === t.num && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+        if (isThisPlaying) {
+          stopYouTube();
+          syncAllTrackCards();
+          return;
+        }
+        activeAudio = 'youtube';
+        activeTrackNum = t.num;
+        if (ytLoadedVideoId !== t.youtubeId) {
+          ytLoadedVideoId = t.youtubeId;
+          ytPlayer.loadVideoById(t.youtubeId);
+        } else {
+          ytPlayer.playVideo();
+        }
+        if (ytPollInterval) clearInterval(ytPollInterval);
+        ytPollInterval = setInterval(syncAllTrackCards, 400);
+        syncAllTrackCards();
+      });
+
+      restartBtn.addEventListener('click', () => {
+        if (ytReady && ytLoadedVideoId === t.youtubeId) {
+          ytPlayer.seekTo(0, true);
+          syncAllTrackCards();
+        }
+      });
+
+      seek.addEventListener('input', () => {
+        if (ytReady && ytLoadedVideoId === t.youtubeId) {
+          const dur = ytPlayer.getDuration() || 0;
+          if (dur > 0) ytPlayer.seekTo((Number(seek.value) / 100) * dur, true);
+        }
+      });
+      return;
+    }
+
     if (!trackAudios[t.num]) {
       trackAudios[t.num] = new Audio(t.src);
       trackAudios[t.num].preload = 'metadata';
     }
     const audio = trackAudios[t.num];
-    const card = document.getElementById(`trackCard-${t.num}`);
-    const playBtn = card.querySelector(`[data-play="${t.num}"]`);
-    const restartBtn = card.querySelector(`[data-restart="${t.num}"]`);
-    const seek = document.getElementById(`trackSeek-${t.num}`);
-    const timeEl = document.getElementById(`trackTime-${t.num}`);
 
-    const syncTrack = () => {
-      if (!document.getElementById(`trackCard-${t.num}`)) return;
-      const dur = audio.duration || 0;
-      const cur = audio.currentTime || 0;
-      timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
-      if (dur > 0) seek.value = (cur / dur) * 100;
-      const isPlaying = !audio.paused && activeTrackNum === t.num;
-      card.classList.toggle('playing', isPlaying);
-      playBtn.textContent = isPlaying ? '⏸' : '▶';
-    };
-
-    audio.onloadedmetadata = syncTrack;
-    audio.ontimeupdate = syncTrack;
+    audio.onloadedmetadata = syncAllTrackCards;
+    audio.ontimeupdate = syncAllTrackCards;
     audio.onended = () => {
       if (activeTrackNum === t.num) {
         activeAudio = null;
         activeTrackNum = null;
       }
-      syncTrack();
+      syncAllTrackCards();
     };
-    syncTrack();
 
     playBtn.addEventListener('click', () => {
-      if (activeAudio && activeAudio !== audio) {
+      if (activeAudio === 'youtube') {
+        stopYouTube();
+      } else if (activeAudio && activeAudio !== audio) {
         activeAudio.pause();
-        const prevCard = document.getElementById(`trackCard-${activeTrackNum}`);
-        if (prevCard) {
-          prevCard.classList.remove('playing');
-          const prevBtn = prevCard.querySelector('.play-circle-btn');
-          if (prevBtn) prevBtn.textContent = '▶';
-        }
       }
       if (audio.paused) {
         activeAudio = audio;
@@ -740,12 +873,12 @@ function renderMusic(slide) {
         activeAudio = null;
         activeTrackNum = null;
       }
-      syncTrack();
+      syncAllTrackCards();
     });
 
     restartBtn.addEventListener('click', () => {
       audio.currentTime = 0;
-      syncTrack();
+      syncAllTrackCards();
     });
 
     seek.addEventListener('input', () => {
@@ -754,6 +887,8 @@ function renderMusic(slide) {
       }
     });
   });
+
+  syncAllTrackCards();
 }
 
 // 15. FINALE SLIDE

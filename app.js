@@ -117,7 +117,7 @@ const SLIDES = [
       { num: 3, label: 'Nummer 3', spotifyQuery: 'The Avengers Alan Silvestri', answer: 'The Avengers (Marvel) 🛡️' },
       { num: 4, label: 'Nummer 4', spotifyQuery: 'Sunflower Post Malone Swae Lee', answer: 'Spider-Man: Into the Spider-Verse 🕷️' },
       { num: 5, label: 'Nummer 5', spotifyQuery: 'All Star Smash Mouth', answer: 'Shrek 🟢' },
-      { num: 6, label: 'Nummer 6', spotifyQuery: 'Cornfield Chase Hans Zimmer', answer: 'Interstellar 🚀' },
+      { num: 6, label: 'Nummer 6', spotifyQuery: 'Somewhere in My Memory John Williams', answer: 'Hjemme Alene (Home Alone) 🎄' },
     ],
   },
   { id: 'ranking', group: 'Rangering', type: 'ranking' },

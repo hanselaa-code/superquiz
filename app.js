@@ -1,0 +1,958 @@
+// ==================== QUIZ DATA (FROM SUPERQUIZ.pptx) ====================
+
+const JEOPARDY_DATA = [
+  {
+    category: 'SPORT',
+    questions: [
+      { points: 100, q: 'Hvem leder Premier League?', a: 'Quizmaster avgjør (avhenger av dagens tabell!)' },
+      { points: 200, q: 'Casper Ruud driver med hvilken idrett?', a: 'Tennis' },
+      { points: 300, q: 'Hvilket lag holder Morten med i NFL?', a: 'Quizmaster / Morten avgjør!' },
+      { points: 400, q: 'Hvilke tre sporter inngår i et triatlon?', a: 'Svømming, sykling og løping' },
+      { points: 500, q: 'Hvilken sport er den eneste som er spilt på månen?', a: 'Golf (Alan Shepard, Apollo 14 i 1971)' },
+    ],
+  },
+  {
+    category: 'FILM',
+    questions: [
+      { points: 100, q: 'I hvilken serie finner vi karakteren Sheldon?', a: 'The Big Bang Theory (og Young Sheldon)' },
+      { points: 200, q: 'I hvilke filmer spiller Harrison Ford en arkeolog med pisk?', a: 'Indiana Jones' },
+      { points: 300, q: 'Hvem spiller den mannlige hovedrollen i Venom-filmene?', a: 'Tom Hardy' },
+      { points: 400, q: 'Hvem regisserte Avatar?', a: 'James Cameron' },
+      { points: 500, q: 'Hvilken film har vunnet flest Oscar gjennom tidene?', a: 'Ben-Hur, Titanic og Ringenes herre: Atter en konge (11 Oscar hver)' },
+    ],
+  },
+  {
+    category: 'VITENSKAP',
+    questions: [
+      { points: 100, q: 'Hvilket grunnstoff er nr. 2 i det periodiske systemet?', a: 'Helium (He)' },
+      { points: 200, q: 'Hvilket metall har kjemisk forkortelse Au?', a: 'Gull' },
+      { points: 300, q: 'Hvilket kjent stoff skjuler seg bak C6H12O6?', a: 'Glukose (druesukker)' },
+      { points: 400, q: 'Hvilke to grunnstoffer består vanlig bordsalt av?', a: 'Natrium og klor (NaCl)' },
+      { points: 500, q: 'Hvor mange grader celsius er null grader Kelvin?', a: '-273,15 °C' },
+    ],
+  },
+  {
+    category: 'LETT BLANDING',
+    questions: [
+      { points: 100, q: 'Hva heter den lille gutten som blir etterlatt hjemme i Hjemme Alene?', a: 'Kevin McCallister' },
+      { points: 200, q: 'Hva heter fetteren til Donald som bor hos Bestemor Duck?', a: 'Guffen' },
+      { points: 300, q: 'Hvilken høytid feires i USA en måned før jul?', a: 'Thanksgiving' },
+      { points: 400, q: 'Hva er Arachnophobia?', a: 'Fobi / frykt for edderkopper' },
+      { points: 500, q: 'Hvilket land er verdens nest største i areal?', a: 'Canada' },
+    ],
+  },
+];
+
+const SLIDES = [
+  { id: 'start', group: 'Start', type: 'start' },
+  { id: 'timer', group: '1 Minutt', type: 'timer' },
+  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg' },
+  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpeg' },
+  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg' },
+  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg' },
+  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpeg' },
+  {
+    id: 'celeb-1',
+    group: 'Kjendiser',
+    type: 'celeb',
+    index: 1,
+    total: 5,
+    pairs: [
+      { image: 'assets/celeb1a.jpg', names: ['Leonardo DiCaprio', 'Sean Penn'] },
+      { image: 'assets/celeb1b.jpg', names: ['Justin Bieber', 'Justin Timberlake'] },
+    ],
+  },
+  {
+    id: 'celeb-2',
+    group: 'Kjendiser',
+    type: 'celeb',
+    index: 2,
+    total: 5,
+    pairs: [
+      { image: 'assets/celeb2a.jpg', names: ['Claire Danes', 'Jennifer Lawrence'] },
+      { image: 'assets/celeb2b.jpg', names: ['Charlie Sheen', 'Ashton Kutcher'] },
+    ],
+  },
+  {
+    id: 'celeb-3',
+    group: 'Kjendiser',
+    type: 'celeb',
+    index: 3,
+    total: 5,
+    pairs: [
+      { image: 'assets/celeb3a.jpg', names: ['50 Cent', 'Shaquille O’Neal'] },
+      { image: 'assets/celeb3b.jpg', names: ['Rihanna', 'Katy Perry'] },
+    ],
+  },
+  {
+    id: 'celeb-4',
+    group: 'Kjendiser',
+    type: 'celeb',
+    index: 4,
+    total: 5,
+    pairs: [
+      { image: 'assets/celeb4a.jpg', names: ['Arnold Schwarzenegger', 'Sylvester Stallone'] },
+      { image: 'assets/celeb4b.jpg', names: ['Pharrell Williams', 'Channing Tatum'] },
+    ],
+  },
+  {
+    id: 'celeb-5',
+    group: 'Kjendiser',
+    type: 'celeb',
+    index: 5,
+    total: 5,
+    pairs: [
+      { image: 'assets/celeb5a.jpg', names: ['Natalie Portman', 'Scarlett Johansson'] },
+      { image: 'assets/celeb5b.jpg', names: ['Halle Berry', 'Jennifer Lopez'] },
+    ],
+  },
+  { id: 'jeopardy', group: 'Jeopardy', type: 'jeopardy' },
+  {
+    id: 'music',
+    group: 'Filmmusikk',
+    type: 'music',
+    tracks: [
+      { num: 1, label: 'Nummer 1', src: 'assets/track1.mp3' },
+      { num: 2, label: 'Nummer 2', src: 'assets/track2.mp3' },
+      { num: 3, label: 'Nummer 3', src: 'assets/track3.mp3' },
+      { num: 4, label: 'Nummer 4', src: 'assets/track4.mp3' },
+      { num: 5, label: 'Nummer 5', src: 'assets/track5.mp3' },
+      { num: 6, label: 'Nummer 6', src: 'assets/track6.mp3' },
+    ],
+  },
+  {
+    id: 'finale',
+    group: 'Finale',
+    type: 'finale',
+    betText: 'Skriv på en lapp hvor mye av poengene dere skal satse',
+    question: 'Hvilken bokstav i det engelske alfabetet er den eneste du ikke finner igjen i noen av navnene på USAs stater?',
+    answer: 'Q',
+  },
+];
+
+const NAV_GROUPS = [
+  { label: 'Start', slideIndex: 0 },
+  { label: '1 Minutt', slideIndex: 1 },
+  { label: 'Hva ser du?', slideIndex: 2 },
+  { label: 'Kjendiser', slideIndex: 7 },
+  { label: 'Jeopardy', slideIndex: 12 },
+  { label: 'Filmmusikk', slideIndex: 13 },
+  { label: 'Finale', slideIndex: 14 },
+];
+
+// ==================== STATE ====================
+
+const STORAGE_KEY = 'superquiz_state_v1';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return null;
+}
+
+const saved = loadState();
+const state = {
+  currentSlide: saved?.currentSlide ?? 0,
+  jeopardyUsed: saved?.jeopardyUsed ?? {}, // key: `${catIdx}-${rowIdx}`
+  revealState: saved?.revealState ?? {}, // key: `${slideId}-${tileIdx}`
+  celebRevealed: saved?.celebRevealed ?? {}, // key: `${slideId}-${pairIdx}`
+  finaleStep: saved?.finaleStep ?? 0, // 0: bet only, 1: question, 2: answer
+  teams: saved?.teams ?? [
+    { id: 1, name: 'Lag 1', score: 0 },
+    { id: 2, name: 'Lag 2', score: 0 },
+  ],
+};
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+// Runtime-only timer & audio state
+let timerInterval = null;
+let timerSecondsLeft = 60;
+let timerRunning = false;
+const timerAudioStart = new Audio('assets/audio1.wav');
+const timerAudioStop = new Audio('assets/audio2.wav');
+
+let activeAudio = null;
+let activeTrackNum = null;
+const trackAudios = {};
+
+let activeModalCell = null; // { catIdx, rowIdx }
+
+// ==================== DOM REFS ====================
+
+const stageEl = document.getElementById('stage');
+const roundNavEl = document.getElementById('roundNav');
+const slideCounterEl = document.getElementById('slideCounter');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const brandBtn = document.getElementById('brandBtn');
+const scoreboardToggle = document.getElementById('scoreboardToggle');
+const scoreboardDrawer = document.getElementById('scoreboardDrawer');
+const closeScoreboardBtn = document.getElementById('closeScoreboardBtn');
+const newTeamInput = document.getElementById('newTeamInput');
+const addTeamBtn = document.getElementById('addTeamBtn');
+const teamsListEl = document.getElementById('teamsList');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const resetAllBtn = document.getElementById('resetAllBtn');
+
+// Modal DOM
+const jeopardyModal = document.getElementById('jeopardyModal');
+const modalCategoryEl = document.getElementById('modalCategory');
+const modalPointsEl = document.getElementById('modalPoints');
+const modalQuestionEl = document.getElementById('modalQuestion');
+const modalAnswerBox = document.getElementById('modalAnswerBox');
+const modalAnswerText = document.getElementById('modalAnswerText');
+const modalAwardRow = document.getElementById('modalAwardRow');
+const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
+const toggleUsedBtn = document.getElementById('toggleUsedBtn');
+const closeModalBtn = document.getElementById('closeModalBtn');
+
+// ==================== NAVIGATION ====================
+
+function stopAllMedia() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+  }
+  if (activeAudio) {
+    activeAudio.pause();
+    activeAudio = null;
+    activeTrackNum = null;
+  }
+}
+
+function goToSlide(idx) {
+  const clamped = Math.max(0, Math.min(SLIDES.length - 1, idx));
+  if (clamped !== state.currentSlide) {
+    stopAllMedia();
+    state.currentSlide = clamped;
+    saveState();
+  }
+  render();
+}
+
+function renderTopNav() {
+  const currentGroup = SLIDES[state.currentSlide].group;
+  roundNavEl.innerHTML = NAV_GROUPS.map(g => {
+    const isActive = g.label === currentGroup;
+    return `<button class="round-pill ${isActive ? 'active' : ''}" data-slide="${g.slideIndex}">${g.label}</button>`;
+  }).join('');
+
+  roundNavEl.querySelectorAll('.round-pill').forEach(btn => {
+    btn.addEventListener('click', () => goToSlide(Number(btn.dataset.slide)));
+  });
+
+  slideCounterEl.textContent = `${state.currentSlide + 1} / ${SLIDES.length}`;
+  prevBtn.disabled = state.currentSlide === 0;
+  nextBtn.disabled = state.currentSlide === SLIDES.length - 1;
+}
+
+// ==================== RENDER SLIDES ====================
+
+function render() {
+  renderTopNav();
+  const slide = SLIDES[state.currentSlide];
+
+  if (slide.type === 'start') renderStart();
+  else if (slide.type === 'timer') renderTimer();
+  else if (slide.type === 'reveal') renderReveal(slide);
+  else if (slide.type === 'celeb') renderCeleb(slide);
+  else if (slide.type === 'jeopardy') renderJeopardy();
+  else if (slide.type === 'music') renderMusic(slide);
+  else if (slide.type === 'finale') renderFinale(slide);
+}
+
+// 1. START SLIDE
+function renderStart() {
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <div class="hero-card">
+        <div class="hero-badge">Velkommen til kveldens quiz</div>
+        <h1 class="hero-title">SUPERQUIZ</h1>
+        <p class="slide-subtitle" style="margin-bottom:0">
+          6 runder med tempo, bilder, kjendiser, Jeopardy, filmmusikk og stor finale!
+        </p>
+        <div class="hero-rounds">
+          <span class="hero-round-chip">⏱️ 1 Minutt</span>
+          <span class="hero-round-chip">🖼️ Hva ser du her?</span>
+          <span class="hero-round-chip">🎭 Hvilke kjendiser?</span>
+          <span class="hero-round-chip">🏆 Jeopardy 100–500</span>
+          <span class="hero-round-chip">🎵 Filmmusikk</span>
+          <span class="hero-round-chip">🔥 Finale</span>
+        </div>
+        <button class="btn-gold large" id="startQuizBtn">Start Superquiz →</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('startQuizBtn').addEventListener('click', () => goToSlide(1));
+}
+
+// 2. 1-MINUTE TIMER SLIDE
+function formatClock(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function updateTimerUI() {
+  const disp = document.getElementById('timerDisplay');
+  const bar = document.getElementById('timerBarFill');
+  const stopp = document.getElementById('stoppBanner');
+  const startPauseBtn = document.getElementById('timerStartPauseBtn');
+  if (!disp || !bar) return;
+
+  disp.textContent = formatClock(timerSecondsLeft);
+  const pct = (timerSecondsLeft / 60) * 100;
+  bar.style.width = `${pct}%`;
+
+  const mode = timerSecondsLeft <= 10 ? 'danger' : timerSecondsLeft <= 20 ? 'warning' : '';
+  disp.className = `timer-display ${mode}`;
+  bar.className = `timer-bar-fill ${mode}`;
+
+  if (timerSecondsLeft === 0) {
+    stopp.classList.add('visible');
+    startPauseBtn.textContent = 'Start på nytt';
+  } else {
+    stopp.classList.remove('visible');
+    startPauseBtn.textContent = timerRunning ? '⏸ Pause' : (timerSecondsLeft < 60 ? '▶ Fortsett' : '▶ Start 1 minutt');
+  }
+}
+
+function renderTimer() {
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <div class="timer-card">
+        <h2 class="slide-heading">Svar på så mange spørsmål dere klarer på 1 minutt</h2>
+        <div class="timer-display" id="timerDisplay">${formatClock(timerSecondsLeft)}</div>
+        <div class="stopp-banner" id="stoppBanner">STOPP!</div>
+        <div class="timer-bar-wrap">
+          <div class="timer-bar-fill" id="timerBarFill"></div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-gold large" id="timerStartPauseBtn">▶ Start 1 minutt</button>
+          <button class="btn-outline" id="timerResetBtn">↺ Nullstill (60s)</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  updateTimerUI();
+
+  document.getElementById('timerStartPauseBtn').addEventListener('click', () => {
+    if (timerSecondsLeft === 0) {
+      timerSecondsLeft = 60;
+    }
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      updateTimerUI();
+      return;
+    }
+    if (timerSecondsLeft === 60) {
+      timerAudioStart.currentTime = 0;
+      timerAudioStart.play().catch(() => {});
+    }
+    timerRunning = true;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timerSecondsLeft = Math.max(0, timerSecondsLeft - 1);
+      updateTimerUI();
+      if (timerSecondsLeft === 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        timerAudioStop.currentTime = 0;
+        timerAudioStop.play().catch(() => {});
+        updateTimerUI();
+      }
+    }, 1000);
+  });
+
+  document.getElementById('timerResetBtn').addEventListener('click', () => {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerRunning = false;
+    timerSecondsLeft = 60;
+    updateTimerUI();
+  });
+}
+
+// 3-7. IMAGE REVEAL SLIDES
+function renderReveal(slide) {
+  const tilesHtml = [0, 1, 2, 3].map(i => {
+    const key = `${slide.id}-${i}`;
+    const isRev = !!state.revealState[key];
+    return `
+      <button class="reveal-tile ${isRev ? 'revealed' : ''}" data-tile="${i}" aria-label="Avslør rute ${i + 1}">
+        <span>${i + 1}</span>
+        <span class="tile-hint">Klikk for å åpne</span>
+      </button>
+    `;
+  }).join('');
+
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <h2 class="slide-heading">Hva ser du her?</h2>
+      <p class="slide-subtitle">Bilde ${slide.index} av ${slide.total} — klikk på rutene for å avsløre bildet bit for bit</p>
+      <div class="reveal-stage">
+        <img class="reveal-img" src="${slide.image}" alt="Hva ser du her bilde ${slide.index}" />
+        <div class="reveal-grid">${tilesHtml}</div>
+      </div>
+      <div class="controls-row">
+        <button class="btn-outline" id="revealOneBtn">Avslør én rute</button>
+        <button class="btn-gold" id="revealAllBtn">Vis hele bildet</button>
+        <button class="btn-ghost" id="hideAllBtn">Skjul igjen</button>
+      </div>
+    </div>
+  `;
+
+  stageEl.querySelectorAll('.reveal-tile').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.tile);
+      state.revealState[`${slide.id}-${i}`] = true;
+      saveState();
+      btn.classList.add('revealed');
+    });
+  });
+
+  document.getElementById('revealOneBtn').addEventListener('click', () => {
+    const hidden = [0, 1, 2, 3].filter(i => !state.revealState[`${slide.id}-${i}`]);
+    if (!hidden.length) return;
+    const pick = hidden[Math.floor(Math.random() * hidden.length)];
+    state.revealState[`${slide.id}-${pick}`] = true;
+    saveState();
+    const el = stageEl.querySelector(`.reveal-tile[data-tile="${pick}"]`);
+    if (el) el.classList.add('revealed');
+  });
+
+  document.getElementById('revealAllBtn').addEventListener('click', () => {
+    [0, 1, 2, 3].forEach(i => { state.revealState[`${slide.id}-${i}`] = true; });
+    saveState();
+    stageEl.querySelectorAll('.reveal-tile').forEach(el => el.classList.add('revealed'));
+  });
+
+  document.getElementById('hideAllBtn').addEventListener('click', () => {
+    [0, 1, 2, 3].forEach(i => { delete state.revealState[`${slide.id}-${i}`]; });
+    saveState();
+    stageEl.querySelectorAll('.reveal-tile').forEach(el => el.classList.remove('revealed'));
+  });
+}
+
+// 8-12. CELEBRITY MORPH SLIDES
+function renderCeleb(slide) {
+  const cardsHtml = slide.pairs.map((p, idx) => {
+    const key = `${slide.id}-${idx}`;
+    const isRev = !!state.celebRevealed[key];
+    return `
+      <div class="celeb-card" data-pair="${idx}">
+        <div class="celeb-photo-wrap">
+          <img src="${p.image}" alt="Kjendis-miks ${idx + 1}" />
+        </div>
+        <div class="celeb-answer-area">
+          ${isRev ? `
+            <div class="celeb-names">
+              <span class="celeb-name-pill">${p.names[0]}</span>
+              <span class="celeb-plus">+</span>
+              <span class="celeb-name-pill">${p.names[1]}</span>
+            </div>
+          ` : `
+            <button class="btn-outline" type="button">Vis fasit (2 kjendiser)</button>
+          `}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <h2 class="slide-heading">Hvilke kjendiser?</h2>
+      <p class="slide-subtitle">Runde ${slide.index} av ${slide.total} — hvert bilde er en blanding av to kjendiser. Klikk på bildet for fasit!</p>
+      <div class="celeb-grid">${cardsHtml}</div>
+      <div class="controls-row">
+        <button class="btn-gold" id="revealBothCelebsBtn">Vis begge fasiter</button>
+        <button class="btn-ghost" id="hideCelebsBtn">Skjul fasiter</button>
+      </div>
+    </div>
+  `;
+
+  stageEl.querySelectorAll('.celeb-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const idx = Number(card.dataset.pair);
+      const key = `${slide.id}-${idx}`;
+      state.celebRevealed[key] = !state.celebRevealed[key];
+      saveState();
+      renderCeleb(slide);
+    });
+  });
+
+  document.getElementById('revealBothCelebsBtn').addEventListener('click', () => {
+    state.celebRevealed[`${slide.id}-0`] = true;
+    state.celebRevealed[`${slide.id}-1`] = true;
+    saveState();
+    renderCeleb(slide);
+  });
+
+  document.getElementById('hideCelebsBtn').addEventListener('click', () => {
+    delete state.celebRevealed[`${slide.id}-0`];
+    delete state.celebRevealed[`${slide.id}-1`];
+    saveState();
+    renderCeleb(slide);
+  });
+}
+
+// 13. JEOPARDY SLIDE (100 - 500)
+function renderJeopardy() {
+  const usedCount = Object.values(state.jeopardyUsed).filter(Boolean).length;
+
+  let boardHtml = JEOPARDY_DATA.map(col => `<div class="jeopardy-cat">${col.category}</div>`).join('');
+
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < JEOPARDY_DATA.length; col++) {
+      const item = JEOPARDY_DATA[col].questions[row];
+      const key = `${col}-${row}`;
+      const isUsed = !!state.jeopardyUsed[key];
+      boardHtml += `
+        <button class="jeopardy-tile ${isUsed ? 'used' : ''}" data-col="${col}" data-row="${row}" aria-label="${JEOPARDY_DATA[col].category} ${item.points} poeng">
+          ${item.points}
+        </button>
+      `;
+    }
+  }
+
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <div class="jeopardy-header-row">
+        <div>
+          <h2 class="slide-heading" style="text-align:left; margin-bottom:2px">JEOPARDY</h2>
+          <div class="jeopardy-progress">${usedCount} / 20 spørsmål besvart</div>
+        </div>
+        <button class="btn-outline" id="resetBoardBtn">↺ Nullstill brett</button>
+      </div>
+      <div class="jeopardy-board">${boardHtml}</div>
+    </div>
+  `;
+
+  stageEl.querySelectorAll('.jeopardy-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      openJeopardyModal(Number(tile.dataset.col), Number(tile.dataset.row));
+    });
+  });
+
+  document.getElementById('resetBoardBtn').addEventListener('click', () => {
+    state.jeopardyUsed = {};
+    saveState();
+    renderJeopardy();
+  });
+}
+
+function openJeopardyModal(catIdx, rowIdx) {
+  activeModalCell = { catIdx, rowIdx };
+  const cat = JEOPARDY_DATA[catIdx];
+  const item = cat.questions[rowIdx];
+  const key = `${catIdx}-${rowIdx}`;
+  const isUsed = !!state.jeopardyUsed[key];
+
+  modalCategoryEl.textContent = cat.category;
+  modalPointsEl.textContent = `${item.points} POENG`;
+  modalQuestionEl.textContent = item.q;
+  modalAnswerText.textContent = item.a;
+  modalAnswerBox.classList.add('hidden');
+  toggleAnswerBtn.textContent = 'Vis fasit';
+  toggleUsedBtn.classList.toggle('hidden', !isUsed);
+
+  // Quick award buttons for teams
+  if (state.teams.length > 0) {
+    modalAwardRow.innerHTML = state.teams.map(t => `
+      <button class="award-btn" data-team="${t.id}">+${item.points} til ${escapeHtml(t.name)}</button>
+    `).join('');
+    modalAwardRow.querySelectorAll('.award-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const team = state.teams.find(t => t.id === Number(btn.dataset.team));
+        if (team) {
+          team.score += item.points;
+          saveState();
+          renderTeams();
+          btn.classList.add('awarded');
+          btn.textContent = `✓ +${item.points} til ${team.name} (${team.score})`;
+        }
+      });
+    });
+  } else {
+    modalAwardRow.innerHTML = '';
+  }
+
+  jeopardyModal.classList.add('open');
+  jeopardyModal.setAttribute('aria-hidden', 'false');
+}
+
+function closeJeopardyModal(markAsUsed = true) {
+  if (activeModalCell && markAsUsed) {
+    const key = `${activeModalCell.catIdx}-${activeModalCell.rowIdx}`;
+    state.jeopardyUsed[key] = true;
+    saveState();
+  }
+  jeopardyModal.classList.remove('open');
+  jeopardyModal.setAttribute('aria-hidden', 'true');
+  activeModalCell = null;
+  if (SLIDES[state.currentSlide].type === 'jeopardy') renderJeopardy();
+}
+
+toggleAnswerBtn.addEventListener('click', () => {
+  const hidden = modalAnswerBox.classList.toggle('hidden');
+  toggleAnswerBtn.textContent = hidden ? 'Vis fasit' : 'Skjul fasit';
+});
+
+toggleUsedBtn.addEventListener('click', () => {
+  if (!activeModalCell) return;
+  const key = `${activeModalCell.catIdx}-${activeModalCell.rowIdx}`;
+  delete state.jeopardyUsed[key];
+  saveState();
+  closeJeopardyModal(false);
+});
+
+closeModalBtn.addEventListener('click', () => closeJeopardyModal(true));
+jeopardyModal.addEventListener('click', e => {
+  if (e.target === jeopardyModal) closeJeopardyModal(true);
+});
+
+// 14. FILM MUSIC SLIDE
+function formatAudioTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function renderMusic(slide) {
+  const cardsHtml = slide.tracks.map(t => `
+    <div class="track-card" id="trackCard-${t.num}">
+      <div class="track-top">
+        <div class="track-title-group">
+          <button class="play-circle-btn" data-play="${t.num}" aria-label="Spill av ${t.label}">▶</button>
+          <div>
+            <div class="track-name">${t.label}</div>
+            <div class="track-time" id="trackTime-${t.num}">0:00 / 0:00</div>
+          </div>
+        </div>
+        <div class="eq-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="track-progress-row">
+        <input class="track-seek" type="range" min="0" max="100" value="0" step="0.1" id="trackSeek-${t.num}" />
+        <button class="track-restart-btn" data-restart="${t.num}" title="Start fra begynnelsen">↺</button>
+      </div>
+    </div>
+  `).join('');
+
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <h2 class="slide-heading">🎵 Filmmusikk</h2>
+      <p class="slide-subtitle">200 poeng pr. riktig film — klikk på et spor for å spille av</p>
+      <div class="tracks-grid">${cardsHtml}</div>
+    </div>
+  `;
+
+  slide.tracks.forEach(t => {
+    if (!trackAudios[t.num]) {
+      trackAudios[t.num] = new Audio(t.src);
+      trackAudios[t.num].preload = 'metadata';
+    }
+    const audio = trackAudios[t.num];
+    const card = document.getElementById(`trackCard-${t.num}`);
+    const playBtn = card.querySelector(`[data-play="${t.num}"]`);
+    const restartBtn = card.querySelector(`[data-restart="${t.num}"]`);
+    const seek = document.getElementById(`trackSeek-${t.num}`);
+    const timeEl = document.getElementById(`trackTime-${t.num}`);
+
+    const syncTrack = () => {
+      if (!document.getElementById(`trackCard-${t.num}`)) return;
+      const dur = audio.duration || 0;
+      const cur = audio.currentTime || 0;
+      timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+      if (dur > 0) seek.value = (cur / dur) * 100;
+      const isPlaying = !audio.paused && activeTrackNum === t.num;
+      card.classList.toggle('playing', isPlaying);
+      playBtn.textContent = isPlaying ? '⏸' : '▶';
+    };
+
+    audio.onloadedmetadata = syncTrack;
+    audio.ontimeupdate = syncTrack;
+    audio.onended = () => {
+      if (activeTrackNum === t.num) {
+        activeAudio = null;
+        activeTrackNum = null;
+      }
+      syncTrack();
+    };
+    syncTrack();
+
+    playBtn.addEventListener('click', () => {
+      if (activeAudio && activeAudio !== audio) {
+        activeAudio.pause();
+        const prevCard = document.getElementById(`trackCard-${activeTrackNum}`);
+        if (prevCard) {
+          prevCard.classList.remove('playing');
+          const prevBtn = prevCard.querySelector('.play-circle-btn');
+          if (prevBtn) prevBtn.textContent = '▶';
+        }
+      }
+      if (audio.paused) {
+        activeAudio = audio;
+        activeTrackNum = t.num;
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+        activeAudio = null;
+        activeTrackNum = null;
+      }
+      syncTrack();
+    });
+
+    restartBtn.addEventListener('click', () => {
+      audio.currentTime = 0;
+      syncTrack();
+    });
+
+    seek.addEventListener('input', () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+      }
+    });
+  });
+}
+
+// 15. FINALE SLIDE
+function renderFinale(slide) {
+  stageEl.innerHTML = `
+    <div class="slide-container">
+      <div class="finale-card">
+        <div class="hero-badge">🔥 FINALE</div>
+        <div class="finale-bet-box">${slide.betText}</div>
+
+        ${state.finaleStep >= 1 ? `
+          <div class="finale-question">${slide.question}</div>
+        ` : ''}
+
+        ${state.finaleStep >= 2 ? `
+          <div class="finale-answer">${slide.answer}</div>
+        ` : ''}
+
+        <div class="controls-row">
+          ${state.finaleStep === 0 ? `<button class="btn-gold large" id="showFinaleQBtn">Vis finalespørsmålet</button>` : ''}
+          ${state.finaleStep === 1 ? `<button class="btn-gold large" id="showFinaleABtn">Vis fasit 🎉</button>` : ''}
+          ${state.finaleStep > 0 ? `<button class="btn-ghost" id="resetFinaleBtn">↺ Start finale på nytt</button>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const qBtn = document.getElementById('showFinaleQBtn');
+  if (qBtn) {
+    qBtn.addEventListener('click', () => {
+      state.finaleStep = 1;
+      saveState();
+      renderFinale(slide);
+    });
+  }
+
+  const aBtn = document.getElementById('showFinaleABtn');
+  if (aBtn) {
+    aBtn.addEventListener('click', () => {
+      state.finaleStep = 2;
+      saveState();
+      renderFinale(slide);
+      launchConfetti();
+    });
+  }
+
+  const rBtn = document.getElementById('resetFinaleBtn');
+  if (rBtn) {
+    rBtn.addEventListener('click', () => {
+      state.finaleStep = 0;
+      saveState();
+      renderFinale(slide);
+    });
+  }
+}
+
+// ==================== SCOREBOARD ====================
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderTeams() {
+  if (state.teams.length === 0) {
+    teamsListEl.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem; text-align:center; margin-top:20px;">Ingen lag lagt til ennå.</p>`;
+    return;
+  }
+  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+  teamsListEl.innerHTML = sorted.map((t, idx) => `
+    <div class="team-row">
+      <div class="team-row-top">
+        <span class="team-name">${idx === 0 && t.score > 0 ? '👑 ' : ''}${escapeHtml(t.name)}</span>
+        <span class="team-score">${t.score}</span>
+      </div>
+      <div class="team-pts-controls">
+        <button class="pts-chip" data-id="${t.id}" data-delta="100">+100</button>
+        <button class="pts-chip" data-id="${t.id}" data-delta="200">+200</button>
+        <button class="pts-chip" data-id="${t.id}" data-delta="500">+500</button>
+        <button class="pts-chip neg" data-id="${t.id}" data-delta="-100">-100</button>
+        <button class="pts-chip" data-custom="${t.id}">±</button>
+        <button class="team-del-btn" data-del="${t.id}" title="Fjern lag">🗑</button>
+      </div>
+    </div>
+  `).join('');
+
+  teamsListEl.querySelectorAll('[data-delta]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const team = state.teams.find(t => t.id === Number(btn.dataset.id));
+      if (team) {
+        team.score += Number(btn.dataset.delta);
+        saveState();
+        renderTeams();
+      }
+    });
+  });
+
+  teamsListEl.querySelectorAll('[data-custom]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const team = state.teams.find(t => t.id === Number(btn.dataset.custom));
+      if (!team) return;
+      const val = prompt(`Legg til eller trekk fra poeng for ${team.name} (f.eks. 350 eller -200):`);
+      if (val !== null && val.trim() !== '' && !isNaN(Number(val))) {
+        team.score += Number(val);
+        saveState();
+        renderTeams();
+      }
+    });
+  });
+
+  teamsListEl.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.teams = state.teams.filter(t => t.id !== Number(btn.dataset.del));
+      saveState();
+      renderTeams();
+    });
+  });
+}
+
+function addTeam() {
+  const name = newTeamInput.value.trim();
+  if (!name) return;
+  state.teams.push({ id: Date.now(), name, score: 0 });
+  newTeamInput.value = '';
+  saveState();
+  renderTeams();
+}
+
+addTeamBtn.addEventListener('click', addTeam);
+newTeamInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTeam();
+});
+
+function toggleScoreboard(force) {
+  const isOpen = force !== undefined ? force : !scoreboardDrawer.classList.contains('open');
+  scoreboardDrawer.classList.toggle('open', isOpen);
+  scoreboardDrawer.setAttribute('aria-hidden', String(!isOpen));
+}
+
+scoreboardToggle.addEventListener('click', () => toggleScoreboard());
+closeScoreboardBtn.addEventListener('click', () => toggleScoreboard(false));
+
+// ==================== CONFETTI ====================
+
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#f5c542', '#38bdf8', '#22c55e', '#f43f5e', '#ffffff', '#a855f7'];
+  const pieces = Array.from({ length: 130 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * canvas.height * 0.4,
+    w: 7 + Math.random() * 7,
+    h: 10 + Math.random() * 8,
+    vx: (Math.random() - 0.5) * 5,
+    vy: 3 + Math.random() * 5,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.2,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.vy += 0.06;
+      if (p.y < canvas.height + 30) alive = true;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    frame++;
+    if (alive && frame < 240) requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ==================== GLOBAL EVENTS ====================
+
+brandBtn.addEventListener('click', () => goToSlide(0));
+prevBtn.addEventListener('click', () => goToSlide(state.currentSlide - 1));
+nextBtn.addEventListener('click', () => goToSlide(state.currentSlide + 1));
+
+fullscreenBtn.addEventListener('click', () => {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  else document.exitFullscreen?.().catch(() => {});
+});
+
+resetAllBtn.addEventListener('click', () => {
+  if (!confirm('Vil du nullstille hele quizen (Jeopardy-brett, avslørte bilder, kjendiser og poeng)?')) return;
+  stopAllMedia();
+  timerSecondsLeft = 60;
+  state.currentSlide = 0;
+  state.jeopardyUsed = {};
+  state.revealState = {};
+  state.celebRevealed = {};
+  state.finaleStep = 0;
+  state.teams.forEach(t => { t.score = 0; });
+  saveState();
+  renderTeams();
+  render();
+});
+
+document.addEventListener('keydown', e => {
+  if (document.activeElement?.tagName === 'INPUT') return;
+  if (jeopardyModal.classList.contains('open')) {
+    if (e.key === 'Escape') closeJeopardyModal(true);
+    return;
+  }
+  if (e.key === 'ArrowRight') goToSlide(state.currentSlide + 1);
+  else if (e.key === 'ArrowLeft') goToSlide(state.currentSlide - 1);
+  else if (e.key.toLowerCase() === 'p') toggleScoreboard();
+  else if (e.key.toLowerCase() === 'f') fullscreenBtn.click();
+});
+
+// ==================== INIT ====================
+renderTeams();
+render();

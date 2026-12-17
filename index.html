@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUPERQUIZ – Interaktiv Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand-btn" id="brandBtn" title="Gå til start">
+        <span class="brand-star">★</span>
+        <span class="brand-text">SUPERQUIZ</span>
+      </button>
+      <nav class="round-nav" id="roundNav" aria-label="Quizrunder"></nav>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="scoreboardToggle" title="Poengtavle (P)">
+        <span class="btn-icon">🏆</span>
+        <span class="btn-label">Poeng</span>
+      </button>
+      <button class="icon-btn" id="fullscreenBtn" title="Fullskjerm (F)">
+        <span class="btn-icon">⛶</span>
+      </button>
+      <button class="icon-btn danger-subtle" id="resetAllBtn" title="Nullstill hele quizen">
+        <span class="btn-icon">↺</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <!-- Bottom Slide Controls -->
+  <footer class="bottombar">
+    <button class="nav-arrow-btn" id="prevBtn" aria-label="Forrige lysbilde">
+      ← Forrige
+    </button>
+    <div class="slide-counter" id="slideCounter">1 / 15</div>
+    <button class="nav-arrow-btn primary" id="nextBtn" aria-label="Neste lysbilde">
+      Neste →
+    </button>
+  </footer>
+
+  <!-- Scoreboard Drawer -->
+  <aside class="scoreboard-drawer" id="scoreboardDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>🏆 Poengtavle</h3>
+      <button class="close-btn" id="closeScoreboardBtn" aria-label="Lukk poengtavle">✕</button>
+    </div>
+    <div class="team-add-row">
+      <input type="text" id="newTeamInput" placeholder="Legg til lagnavn..." maxlength="28" />
+      <button class="btn-gold small" id="addTeamBtn">+ Legg til</button>
+    </div>
+    <div class="teams-list" id="teamsList"></div>
+  </aside>
+
+  <!-- Jeopardy Question Modal -->
+  <div class="modal-backdrop" id="jeopardyModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalQuestion">
+      <div class="modal-header">
+        <span class="modal-cat-badge" id="modalCategory">KATEGORI</span>
+        <span class="modal-pts-badge" id="modalPoints">100 POENG</span>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-question" id="modalQuestion"></p>
+
+        <div class="modal-answer-box hidden" id="modalAnswerBox">
+          <div class="answer-label">FASIT</div>
+          <div class="answer-text" id="modalAnswerText"></div>
+        </div>
+      </div>
+
+      <div class="modal-award-row" id="modalAwardRow"></div>
+
+      <div class="modal-actions">
+        <button class="btn-outline" id="toggleAnswerBtn">Vis fasit</button>
+        <div class="modal-actions-right">
+          <button class="btn-ghost" id="toggleUsedBtn">Fjern brukt-merking</button>
+          <button class="btn-gold" id="closeModalBtn">Lukk og marker brukt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -46,11 +46,11 @@ const JEOPARDY_DATA = [
 const SLIDES = [
   { id: 'start', group: 'Start', type: 'start' },
   { id: 'timer', group: '1 Minutt', type: 'timer' },
-  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg', answer: 'Fredagstaco! 🌮' },
-  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpg', answer: 'Minecraft / Voxel-verden med Creeper 🎮' },
-  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg', answer: 'Vaffel med brunost, syltetøy og rømme 🧇' },
-  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg', answer: 'Fotballstadion i flomlys ⚽' },
-  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg', answer: 'En trøtt katt som gjør mattelekser 🐱📐' },
+  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg?v=2', answer: 'Paris, Frankrike 🇫🇷' },
+  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpg?v=2', answer: 'London, Storbritannia 🇬🇧' },
+  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg?v=2', answer: 'Roma, Italia 🇮🇹' },
+  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg?v=2', answer: 'Sydney, Australia 🇦🇺' },
+  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg?v=2', answer: 'New York, USA 🇺🇸' },
   {
     id: 'celeb-1',
     group: 'Kjendiser',
@@ -404,8 +404,8 @@ function renderReveal(slide) {
 
   stageEl.innerHTML = `
     <div class="slide-container">
-      <h2 class="slide-heading">Hva ser du her?</h2>
-      <p class="slide-subtitle">Bilde ${slide.index} av ${slide.total} — klikk på rutene for å avsløre bildet bit for bit</p>
+      <h2 class="slide-heading">Hvilken by ser du her?</h2>
+      <p class="slide-subtitle">By ${slide.index} av ${slide.total} — åpne rutene fra 1 til 4 (det mest kjente landemerket ligger i rute 4!)</p>
       <div class="reveal-stage">
         <img class="reveal-img" src="${slide.image}" alt="Hva ser du her bilde ${slide.index}" />
         <div class="reveal-grid">${tilesHtml}</div>
@@ -432,7 +432,8 @@ function renderReveal(slide) {
   document.getElementById('revealOneBtn').addEventListener('click', () => {
     const hidden = [0, 1, 2, 3].filter(i => !state.revealState[`${slide.id}-${i}`]);
     if (!hidden.length) return;
-    const pick = hidden[Math.floor(Math.random() * hidden.length)];
+    // Progressive reveal: always reveal 1 -> 2 -> 3 -> 4 so landmark (tile 4) comes last
+    const pick = hidden[0];
     state.revealState[`${slide.id}-${pick}`] = true;
     saveState();
     const el = stageEl.querySelector(`.reveal-tile[data-tile="${pick}"]`);

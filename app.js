@@ -58,8 +58,8 @@ const SLIDES = [
     index: 1,
     total: 5,
     pairs: [
-      { image: 'assets/celeb1a.jpg', names: ['Leonardo DiCaprio', 'Sean Penn'] },
-      { image: 'assets/celeb1b.jpg', names: ['Justin Bieber', 'Justin Timberlake'] },
+      { image: 'assets/celeb1a.jpg?v=13', names: ['Erling Braut Haaland', 'Cristiano Ronaldo'] },
+      { image: 'assets/celeb1b.jpg?v=13', names: ['Taylor Swift', 'Billie Eilish'] },
     ],
   },
   {
@@ -69,8 +69,8 @@ const SLIDES = [
     index: 2,
     total: 5,
     pairs: [
-      { image: 'assets/celeb2a.jpg', names: ['Claire Danes', 'Jennifer Lawrence'] },
-      { image: 'assets/celeb2b.jpg', names: ['Charlie Sheen', 'Ashton Kutcher'] },
+      { image: 'assets/celeb2a.jpg?v=13', names: ['Tom Holland', 'Timothée Chalamet'] },
+      { image: 'assets/celeb2b.jpg?v=13', names: ['Zendaya', 'Ariana Grande'] },
     ],
   },
   {
@@ -80,8 +80,8 @@ const SLIDES = [
     index: 3,
     total: 5,
     pairs: [
-      { image: 'assets/celeb3a.jpg', names: ['50 Cent', 'Shaquille O’Neal'] },
-      { image: 'assets/celeb3b.jpg', names: ['Rihanna', 'Katy Perry'] },
+      { image: 'assets/celeb3a.jpg?v=13', names: ['Lionel Messi', 'Kylian Mbappé'] },
+      { image: 'assets/celeb3b.jpg?v=13', names: ['Dwayne "The Rock" Johnson', 'Vin Diesel'] },
     ],
   },
   {
@@ -91,8 +91,8 @@ const SLIDES = [
     index: 4,
     total: 5,
     pairs: [
-      { image: 'assets/celeb4a.jpg', names: ['Arnold Schwarzenegger', 'Sylvester Stallone'] },
-      { image: 'assets/celeb4b.jpg', names: ['Pharrell Williams', 'Channing Tatum'] },
+      { image: 'assets/celeb4a.jpg?v=13', names: ['Ed Sheeran', 'Harry Styles'] },
+      { image: 'assets/celeb4b.jpg?v=13', names: ['Margot Robbie', 'Emma Watson'] },
     ],
   },
   {
@@ -102,8 +102,8 @@ const SLIDES = [
     index: 5,
     total: 5,
     pairs: [
-      { image: 'assets/celeb5a.jpg', names: ['Natalie Portman', 'Scarlett Johansson'] },
-      { image: 'assets/celeb5b.jpg', names: ['Halle Berry', 'Jennifer Lopez'] },
+      { image: 'assets/celeb5a.jpg?v=13', names: ['Drake', 'The Weeknd'] },
+      { image: 'assets/celeb5b.jpg?v=13', names: ['Dua Lipa', 'Selena Gomez'] },
     ],
   },
   { id: 'jeopardy', group: 'Jeopardy', type: 'jeopardy' },

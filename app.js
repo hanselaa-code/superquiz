@@ -113,11 +113,11 @@ const SLIDES = [
     type: 'music',
     tracks: [
       { num: 1, label: 'Nummer 1', spotifyQuery: "He's a Pirate Klaus Badelt", answer: 'Pirates of the Caribbean 🏴‍☠️' },
-      { num: 2, label: 'Nummer 2', src: 'assets/track2.mp3' },
-      { num: 3, label: 'Nummer 3', src: 'assets/track3.mp3' },
-      { num: 4, label: 'Nummer 4', src: 'assets/track4.mp3' },
-      { num: 5, label: 'Nummer 5', src: 'assets/track5.mp3' },
-      { num: 6, label: 'Nummer 6', src: 'assets/track6.mp3' },
+      { num: 2, label: 'Nummer 2', spotifyQuery: "Hedwig's Theme John Williams", answer: 'Harry Potter ⚡' },
+      { num: 3, label: 'Nummer 3', spotifyQuery: 'The Avengers Alan Silvestri', answer: 'The Avengers (Marvel) 🛡️' },
+      { num: 4, label: 'Nummer 4', spotifyQuery: 'Sunflower Post Malone Swae Lee', answer: 'Spider-Man: Into the Spider-Verse 🕷️' },
+      { num: 5, label: 'Nummer 5', spotifyQuery: 'All Star Smash Mouth', answer: 'Shrek 🟢' },
+      { num: 6, label: 'Nummer 6', spotifyQuery: 'Cornfield Chase Hans Zimmer', answer: 'Interstellar 🚀' },
     ],
   },
   {
@@ -191,7 +191,7 @@ const trackAnswerShown = {};
 const SPOTIFY_CLIENT_ID = '8bbc2c536ab74130b5cf337f26197df6';
 const SPOTIFY_SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
 const SPOTIFY_STORAGE_KEY = 'superquiz_spotify_auth_v1';
-const SPOTIFY_CUSTOM_TRACKS_KEY = 'superquiz_spotify_tracks_v1';
+const SPOTIFY_CUSTOM_TRACKS_KEY = 'superquiz_spotify_tracks_v2';
 
 let spotifyPlayer = null;
 let spotifyDeviceId = null;

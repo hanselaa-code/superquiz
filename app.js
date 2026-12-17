@@ -112,7 +112,7 @@ const SLIDES = [
     group: 'Filmmusikk',
     type: 'music',
     tracks: [
-      { num: 1, label: 'Nummer 1', youtubeId: 'yRh-dzrI4Z4', answer: 'Pirates of the Caribbean 🏴‍☠️' },
+      { num: 1, label: 'Nummer 1', spotifyQuery: "He's a Pirate Klaus Badelt", answer: 'Pirates of the Caribbean 🏴‍☠️' },
       { num: 2, label: 'Nummer 2', src: 'assets/track2.mp3' },
       { num: 3, label: 'Nummer 3', src: 'assets/track3.mp3' },
       { num: 4, label: 'Nummer 4', src: 'assets/track4.mp3' },
@@ -187,72 +187,284 @@ let activeTrackNum = null;
 const trackAudios = {};
 const trackAnswerShown = {};
 
-// YouTube IFrame API state
-let ytPlayer = null;
-let ytReady = false;
-let ytLoadedVideoId = null;
-let ytPollInterval = null;
+// ==================== SPOTIFY PKCE + WEB PLAYBACK SDK ====================
+const SPOTIFY_CLIENT_ID = '8bbc2c536ab74130b5cf337f26197df6';
+const SPOTIFY_SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
+const SPOTIFY_STORAGE_KEY = 'superquiz_spotify_auth_v1';
+const SPOTIFY_CUSTOM_TRACKS_KEY = 'superquiz_spotify_tracks_v1';
 
-window.onYouTubeIframeAPIReady = function () {
-  const host = document.getElementById('ytPlayerHost');
-  if (!host || !window.YT) return;
-  ytPlayer = new YT.Player('ytPlayerHost', {
-    width: '240',
-    height: '135',
-    playerVars: {
-      controls: 0,
-      disablekb: 1,
-      modestbranding: 1,
-      rel: 0,
-      origin: window.location.origin,
-    },
-    events: {
-      onReady: () => { ytReady = true; },
-      onStateChange: (e) => {
-        if (e.data === YT.PlayerState.ENDED) {
-          stopYouTube();
-          syncAllTrackCards();
-        } else if (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.PAUSED) {
-          syncAllTrackCards();
-        }
-      },
-    },
+let spotifyPlayer = null;
+let spotifyDeviceId = null;
+let spotifySdkLoaded = false;
+let spotifyStatusText = 'Ikke tilkoblet Spotify';
+let spotifyCurrentUri = null;
+let spotifyIsPlaying = false;
+let spotifyPosMs = 0;
+let spotifyDurMs = 0;
+let spotifyPollInterval = null;
+const spotifyResolvedUris = {};
+
+function getSpotifyRedirectUri() {
+  return window.location.origin + window.location.pathname;
+}
+
+function getSpotifyAuth() {
+  try {
+    return JSON.parse(localStorage.getItem(SPOTIFY_STORAGE_KEY) || 'null');
+  } catch (_) { return null; }
+}
+
+function saveSpotifyAuth(data) {
+  localStorage.setItem(SPOTIFY_STORAGE_KEY, JSON.stringify(data));
+}
+
+function clearSpotifyAuth() {
+  localStorage.removeItem(SPOTIFY_STORAGE_KEY);
+  stopSpotify();
+  if (spotifyPlayer) {
+    try { spotifyPlayer.disconnect(); } catch (_) {}
+    spotifyPlayer = null;
+  }
+  spotifyDeviceId = null;
+  spotifyStatusText = 'Ikke tilkoblet Spotify';
+  if (SLIDES[state.currentSlide]?.type === 'music') render();
+}
+
+function loadCustomSpotifyTracks() {
+  try {
+    return JSON.parse(localStorage.getItem(SPOTIFY_CUSTOM_TRACKS_KEY) || '{}');
+  } catch (_) { return {}; }
+}
+
+function saveCustomSpotifyTrack(num, data) {
+  const all = loadCustomSpotifyTracks();
+  all[num] = data;
+  localStorage.setItem(SPOTIFY_CUSTOM_TRACKS_KEY, JSON.stringify(all));
+}
+
+function getEffectiveTrack(baseTrack) {
+  const custom = loadCustomSpotifyTracks()[baseTrack.num];
+  return custom ? { ...baseTrack, ...custom } : baseTrack;
+}
+
+function generateRandomString(len) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const arr = new Uint8Array(len);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, x => chars[x % chars.length]).join('');
+}
+
+async function sha256Base64Url(str) {
+  const data = new TextEncoder().encode(str);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function loginWithSpotify() {
+  const verifier = generateRandomString(64);
+  const challenge = await sha256Base64Url(verifier);
+  sessionStorage.setItem('spotify_pkce_verifier', verifier);
+
+  const params = new URLSearchParams({
+    client_id: SPOTIFY_CLIENT_ID,
+    response_type: 'code',
+    redirect_uri: getSpotifyRedirectUri(),
+    code_challenge_method: 'S256',
+    code_challenge: challenge,
+    scope: SPOTIFY_SCOPES,
   });
+  window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+}
+
+async function handleSpotifyCallback() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  if (error) {
+    spotifyStatusText = `Spotify-innlogging avbrutt (${error})`;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return;
+  }
+  if (!code) return;
+
+  const verifier = sessionStorage.getItem('spotify_pkce_verifier');
+  window.history.replaceState({}, document.title, window.location.pathname);
+  if (!verifier) return;
+
+  try {
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: SPOTIFY_CLIENT_ID,
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: getSpotifyRedirectUri(),
+        code_verifier: verifier,
+      }),
+    });
+    const data = await res.json();
+    if (data.access_token) {
+      saveSpotifyAuth({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Date.now() + (data.expires_in - 60) * 1000,
+      });
+      state.currentSlide = 13; // Jump straight to Filmmusikk after login
+      saveState();
+      initSpotifyPlayer();
+      render();
+    } else {
+      spotifyStatusText = `Kunne ikke logge inn: ${data.error_description || data.error || 'Ukjent feil'}`;
+    }
+  } catch (e) {
+    spotifyStatusText = 'Nettverksfeil ved Spotify-innlogging';
+  }
+}
+
+async function getValidSpotifyToken() {
+  const auth = getSpotifyAuth();
+  if (!auth?.access_token) return null;
+  if (Date.now() < auth.expires_at) return auth.access_token;
+  if (!auth.refresh_token) return null;
+
+  try {
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: SPOTIFY_CLIENT_ID,
+        grant_type: 'refresh_token',
+        refresh_token: auth.refresh_token,
+      }),
+    });
+    const data = await res.json();
+    if (data.access_token) {
+      const updated = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || auth.refresh_token,
+        expires_at: Date.now() + (data.expires_in - 60) * 1000,
+      };
+      saveSpotifyAuth(updated);
+      return updated.access_token;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function initSpotifyPlayer() {
+  if (!spotifySdkLoaded || spotifyPlayer || !getSpotifyAuth()) return;
+  spotifyStatusText = 'Kobler til Spotify-spiller...';
+  if (SLIDES[state.currentSlide]?.type === 'music') render();
+
+  spotifyPlayer = new Spotify.Player({
+    name: 'SUPERQUIZ Spiller',
+    getOAuthToken: async cb => {
+      const token = await getValidSpotifyToken();
+      if (token) cb(token);
+    },
+    volume: 0.85,
+  });
+
+  spotifyPlayer.addListener('ready', ({ device_id }) => {
+    spotifyDeviceId = device_id;
+    spotifyStatusText = 'Spotify tilkoblet (reklamefri Premium-spiller klar!)';
+    if (SLIDES[state.currentSlide]?.type === 'music') render();
+  });
+
+  spotifyPlayer.addListener('not_ready', () => {
+    spotifyDeviceId = null;
+    spotifyStatusText = 'Spotify-spiller frakoblet';
+    if (SLIDES[state.currentSlide]?.type === 'music') render();
+  });
+
+  spotifyPlayer.addListener('authentication_error', ({ message }) => {
+    spotifyStatusText = `Spotify-autentisering feilet: ${message}`;
+    if (SLIDES[state.currentSlide]?.type === 'music') render();
+  });
+
+  spotifyPlayer.addListener('account_error', () => {
+    spotifyStatusText = 'Krever Spotify Premium for avspilling i nettleser';
+    if (SLIDES[state.currentSlide]?.type === 'music') render();
+  });
+
+  spotifyPlayer.addListener('player_state_changed', st => {
+    if (!st) return;
+    spotifyIsPlaying = !st.paused;
+    spotifyPosMs = st.position || 0;
+    spotifyDurMs = st.duration || 0;
+    if (st.paused && activeAudio === 'spotify' && spotifyPosMs === 0 && st.track_window?.previous_tracks?.length) {
+      activeAudio = null;
+      activeTrackNum = null;
+    }
+    syncAllTrackCards();
+  });
+
+  spotifyPlayer.connect();
+}
+
+window.onSpotifyWebPlaybackSDKReady = () => {
+  spotifySdkLoaded = true;
+  if (getSpotifyAuth()) initSpotifyPlayer();
 };
 
-function stopYouTube() {
-  if (ytPollInterval) {
-    clearInterval(ytPollInterval);
-    ytPollInterval = null;
+function stopSpotify() {
+  if (spotifyPollInterval) {
+    clearInterval(spotifyPollInterval);
+    spotifyPollInterval = null;
   }
-  if (ytPlayer && ytReady && typeof ytPlayer.pauseVideo === 'function') {
-    try { ytPlayer.pauseVideo(); } catch (_) {}
+  if (spotifyPlayer && spotifyIsPlaying) {
+    spotifyPlayer.pause().catch(() => {});
   }
-  if (activeAudio === 'youtube') {
+  spotifyIsPlaying = false;
+  if (activeAudio === 'spotify') {
     activeAudio = null;
     activeTrackNum = null;
   }
 }
 
+async function resolveSpotifyTrackUri(track) {
+  if (track.spotifyUri) return track.spotifyUri;
+  if (spotifyResolvedUris[track.num]) return spotifyResolvedUris[track.num];
+  const token = await getValidSpotifyToken();
+  if (!token) return null;
+  const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(track.spotifyQuery)}&type=track&limit=1&market=from_token`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  const uri = data?.tracks?.items?.[0]?.uri || null;
+  if (uri) spotifyResolvedUris[track.num] = uri;
+  return uri;
+}
+
+function parseSpotifyInput(input) {
+  const trimmed = input.trim();
+  const urlMatch = trimmed.match(/spotify\.com\/track\/([a-zA-Z0-9]+)/);
+  if (urlMatch) return { spotifyUri: `spotify:track:${urlMatch[1]}`, spotifyQuery: null };
+  const uriMatch = trimmed.match(/^spotify:track:([a-zA-Z0-9]+)$/);
+  if (uriMatch) return { spotifyUri: trimmed, spotifyQuery: null };
+  return { spotifyUri: null, spotifyQuery: trimmed };
+}
+
 function syncAllTrackCards() {
   const slide = SLIDES[state.currentSlide];
   if (!slide || slide.type !== 'music') return;
-  slide.tracks.forEach(t => {
+  slide.tracks.forEach(baseT => {
+    const t = getEffectiveTrack(baseT);
     const card = document.getElementById(`trackCard-${t.num}`);
     if (!card) return;
     const playBtn = card.querySelector(`[data-play="${t.num}"]`);
     const seek = document.getElementById(`trackSeek-${t.num}`);
     const timeEl = document.getElementById(`trackTime-${t.num}`);
 
-    if (t.youtubeId) {
-      const isPlaying = activeAudio === 'youtube' && activeTrackNum === t.num && ytReady && ytPlayer?.getPlayerState?.() === YT.PlayerState.PLAYING;
+    if (t.spotifyUri || t.spotifyQuery) {
+      const isPlaying = activeAudio === 'spotify' && activeTrackNum === t.num && spotifyIsPlaying;
       card.classList.toggle('playing', isPlaying);
       playBtn.textContent = isPlaying ? '⏸' : '▶';
-      if (ytReady && ytLoadedVideoId === t.youtubeId && typeof ytPlayer.getDuration === 'function') {
-        const dur = ytPlayer.getDuration() || 0;
-        const cur = ytPlayer.getCurrentTime() || 0;
-        timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
-        if (dur > 0) seek.value = (cur / dur) * 100;
+      if (activeTrackNum === t.num && spotifyDurMs > 0) {
+        timeEl.textContent = `${formatAudioTime(spotifyPosMs / 1000)} / ${formatAudioTime(spotifyDurMs / 1000)}`;
+        seek.value = (spotifyPosMs / spotifyDurMs) * 100;
       }
     } else if (trackAudios[t.num]) {
       const audio = trackAudios[t.num];
@@ -307,8 +519,8 @@ function stopAllMedia() {
     timerRunning = false;
   }
   if (activeAudio) {
-    if (activeAudio === 'youtube') {
-      stopYouTube();
+    if (activeAudio === 'spotify') {
+      stopSpotify();
     } else {
       activeAudio.pause();
       activeAudio = null;
@@ -743,7 +955,12 @@ function formatAudioTime(sec) {
 }
 
 function renderMusic(slide) {
-  const cardsHtml = slide.tracks.map(t => {
+  const isLoggedIn = !!getSpotifyAuth();
+  const isReady = !!spotifyDeviceId;
+
+  const cardsHtml = slide.tracks.map(baseT => {
+    const t = getEffectiveTrack(baseT);
+    const isSpotify = !!(t.spotifyUri || t.spotifyQuery);
     const isAnsShown = !!trackAnswerShown[t.num];
     return `
     <div class="track-card" id="trackCard-${t.num}">
@@ -752,7 +969,7 @@ function renderMusic(slide) {
           <button class="play-circle-btn" data-play="${t.num}" aria-label="Spill av ${t.label}">▶</button>
           <div>
             <div class="track-name">${t.label}</div>
-            <div class="track-time" id="trackTime-${t.num}">${t.youtubeId ? 'YouTube-lyd (skjult tittel)' : '0:00 / 0:00'}</div>
+            <div class="track-time" id="trackTime-${t.num}">${isSpotify ? 'Spotify-lyd (skjult tittel)' : '0:00 / 0:00'}</div>
           </div>
         </div>
         <div class="eq-bars" aria-hidden="true">
@@ -763,13 +980,14 @@ function renderMusic(slide) {
         <input class="track-seek" type="range" min="0" max="100" value="0" step="0.1" id="trackSeek-${t.num}" />
         <button class="track-restart-btn" data-restart="${t.num}" title="Start fra begynnelsen">↺</button>
       </div>
-      ${t.answer ? `
-        <div class="track-footer-row">
-          <span class="track-badge">YouTube</span>
-          ${isAnsShown ? `<span class="track-answer-text">${t.answer}</span>` : ''}
-          <button class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" data-ans="${t.num}">${isAnsShown ? 'Skjul fasit' : 'Vis fasit'}</button>
+      <div class="track-footer-row">
+        ${isSpotify ? `<span class="track-badge">Spotify</span>` : `<span style="font-size:0.74rem; color:var(--text-muted)">Lokal MP3</span>`}
+        ${isAnsShown && t.answer ? `<span class="track-answer-text">${escapeHtml(t.answer)}</span>` : ''}
+        <div style="display:flex; gap:6px; margin-left:auto;">
+          ${t.answer ? `<button class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" data-ans="${t.num}">${isAnsShown ? 'Skjul fasit' : 'Vis fasit'}</button>` : ''}
+          <button class="btn-ghost" style="padding:4px 10px; font-size:0.8rem;" data-edit="${t.num}" title="Bytt til en annen Spotify-låt">✎ Bytt</button>
         </div>
-      ` : ''}
+      </div>
     </div>
   `;
   }).join('');
@@ -778,16 +996,36 @@ function renderMusic(slide) {
     <div class="slide-container">
       <h2 class="slide-heading">🎵 Filmmusikk</h2>
       <p class="slide-subtitle">200 poeng pr. riktig film — klikk på et spor for å spille av</p>
+      <div class="spotify-bar">
+        <div class="spotify-status">
+          <span class="spotify-dot ${isReady ? 'connected' : ''}"></span>
+          <span>${escapeHtml(spotifyStatusText)}</span>
+        </div>
+        <div>
+          ${isLoggedIn
+            ? `<button class="btn-ghost" id="spotifyLogoutBtn">Logg ut av Spotify</button>`
+            : `<button class="btn-spotify" id="spotifyLoginBtn">Logg inn med Spotify</button>`
+          }
+        </div>
+      </div>
       <div class="tracks-grid">${cardsHtml}</div>
     </div>
   `;
 
-  slide.tracks.forEach(t => {
+  const loginBtn = document.getElementById('spotifyLoginBtn');
+  if (loginBtn) loginBtn.addEventListener('click', loginWithSpotify);
+  const logoutBtn = document.getElementById('spotifyLogoutBtn');
+  if (logoutBtn) logoutBtn.addEventListener('click', clearSpotifyAuth);
+
+  slide.tracks.forEach(baseT => {
+    const t = getEffectiveTrack(baseT);
+    const isSpotify = !!(t.spotifyUri || t.spotifyQuery);
     const card = document.getElementById(`trackCard-${t.num}`);
     const playBtn = card.querySelector(`[data-play="${t.num}"]`);
     const restartBtn = card.querySelector(`[data-restart="${t.num}"]`);
     const seek = document.getElementById(`trackSeek-${t.num}`);
     const ansBtn = card.querySelector(`[data-ans="${t.num}"]`);
+    const editBtn = card.querySelector(`[data-edit="${t.num}"]`);
 
     if (ansBtn) {
       ansBtn.addEventListener('click', () => {
@@ -796,47 +1034,94 @@ function renderMusic(slide) {
       });
     }
 
-    if (t.youtubeId) {
-      playBtn.addEventListener('click', () => {
-        if (!ytReady || !ytPlayer) {
-          alert('YouTube-spilleren laster fortsatt — vent ett sekund og prøv igjen!');
+    if (editBtn) {
+      editBtn.addEventListener('click', () => {
+        const input = prompt(`Lim inn Spotify-lenke eller søk etter sang for ${t.label} (f.eks. "Hedwig's Theme Harry Potter"):`, t.spotifyUri || t.spotifyQuery || '');
+        if (!input || !input.trim()) return;
+        const ans = prompt('Skriv inn fasit (filmnavn):', t.answer || '') ?? '';
+        const parsed = parseSpotifyInput(input);
+        delete spotifyResolvedUris[t.num];
+        saveCustomSpotifyTrack(t.num, { ...parsed, answer: ans.trim() || 'Ukjent fasit' });
+        renderMusic(slide);
+      });
+    }
+
+    if (isSpotify) {
+      playBtn.addEventListener('click', async () => {
+        if (!getSpotifyAuth()) {
+          alert('Klikk på «Logg inn med Spotify» øverst først!');
           return;
         }
-        // Pause any local MP3
-        if (activeAudio && activeAudio !== 'youtube') {
+        if (!spotifyDeviceId) {
+          alert('Spotify-spilleren kobler seg til — vent et par sekunder og prøv igjen!');
+          return;
+        }
+        if (activeAudio && activeAudio !== 'spotify') {
           activeAudio.pause();
           activeAudio = null;
         }
-        const isThisPlaying = activeAudio === 'youtube' && activeTrackNum === t.num && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
-        if (isThisPlaying) {
-          stopYouTube();
+        if (activeAudio === 'spotify' && activeTrackNum === t.num) {
+          if (spotifyIsPlaying) {
+            await spotifyPlayer.pause();
+            spotifyIsPlaying = false;
+          } else {
+            await spotifyPlayer.resume();
+            spotifyIsPlaying = true;
+          }
           syncAllTrackCards();
           return;
         }
-        activeAudio = 'youtube';
-        activeTrackNum = t.num;
-        if (ytLoadedVideoId !== t.youtubeId) {
-          ytLoadedVideoId = t.youtubeId;
-          ytPlayer.loadVideoById(t.youtubeId);
-        } else {
-          ytPlayer.playVideo();
+
+        const token = await getValidSpotifyToken();
+        const uri = await resolveSpotifyTrackUri(t);
+        if (!token || !uri) {
+          alert('Fant ikke låten på Spotify — sjekk at du er innlogget eller lim inn en direkte Spotify-lenke med «Bytt».');
+          return;
         }
-        if (ytPollInterval) clearInterval(ytPollInterval);
-        ytPollInterval = setInterval(syncAllTrackCards, 400);
+        activeAudio = 'spotify';
+        activeTrackNum = t.num;
+        spotifyCurrentUri = uri;
+
+        const playRes = await fetch(`https://api.spotify.com/v1/me/player/play?device_id=${spotifyDeviceId}`, {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ uris: [uri], position_ms: 0 }),
+        });
+        if (!playRes.ok) {
+          const err = await playRes.text();
+          alert(`Spotify-avspilling feilet (${playRes.status}). Sjekk at kontoen har Spotify Premium og at Redirect URI er lagt inn.\n${err}`);
+          return;
+        }
+        spotifyIsPlaying = true;
+        if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+        spotifyPollInterval = setInterval(async () => {
+          if (!spotifyPlayer || !spotifyIsPlaying) return;
+          const st = await spotifyPlayer.getCurrentState();
+          if (st) {
+            spotifyPosMs = st.position || 0;
+            spotifyDurMs = st.duration || 0;
+            syncAllTrackCards();
+          }
+        }, 500);
         syncAllTrackCards();
       });
 
       restartBtn.addEventListener('click', () => {
-        if (ytReady && ytLoadedVideoId === t.youtubeId) {
-          ytPlayer.seekTo(0, true);
+        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === t.num) {
+          spotifyPlayer.seek(0);
+          spotifyPosMs = 0;
           syncAllTrackCards();
         }
       });
 
       seek.addEventListener('input', () => {
-        if (ytReady && ytLoadedVideoId === t.youtubeId) {
-          const dur = ytPlayer.getDuration() || 0;
-          if (dur > 0) ytPlayer.seekTo((Number(seek.value) / 100) * dur, true);
+        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === t.num && spotifyDurMs > 0) {
+          const pos = Math.floor((Number(seek.value) / 100) * spotifyDurMs);
+          spotifyPlayer.seek(pos);
+          spotifyPosMs = pos;
         }
       });
       return;
@@ -859,8 +1144,8 @@ function renderMusic(slide) {
     };
 
     playBtn.addEventListener('click', () => {
-      if (activeAudio === 'youtube') {
-        stopYouTube();
+      if (activeAudio === 'spotify') {
+        stopSpotify();
       } else if (activeAudio && activeAudio !== audio) {
         activeAudio.pause();
       }
@@ -1115,3 +1400,4 @@ document.addEventListener('keydown', e => {
 // ==================== INIT ====================
 renderTeams();
 render();
+handleSpotifyCallback();

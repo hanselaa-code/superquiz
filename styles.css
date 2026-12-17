@@ -744,9 +744,9 @@ body {
   text-transform: uppercase;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(239, 68, 68, 0.16);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  background: rgba(29, 185, 84, 0.16);
+  border: 1px solid rgba(29, 185, 84, 0.45);
+  color: #86efac;
 }
 .track-answer-text {
   font-family: 'Montserrat', sans-serif;
@@ -755,15 +755,54 @@ body {
   color: #86efac;
   animation: fadeSlideIn 0.2s ease;
 }
-.yt-hidden-host {
-  position: fixed;
-  bottom: 0;
-  right: 0;
-  width: 240px;
-  height: 135px;
-  opacity: 0.001;
-  pointer-events: none;
-  z-index: -1;
+.spotify-bar {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: rgba(29, 185, 84, 0.1);
+  border: 1px solid rgba(29, 185, 84, 0.35);
+  border-radius: 14px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+.spotify-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.spotify-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+.spotify-dot.connected {
+  background: #1db954;
+  box-shadow: 0 0 10px rgba(29, 185, 84, 0.85);
+}
+.btn-spotify {
+  background: #1db954;
+  color: #07130c;
+  border: none;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-spotify:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
 }
 
 /* ==================== SLIDE 15: FINALE ==================== */

@@ -46,11 +46,11 @@ const JEOPARDY_DATA = [
 const SLIDES = [
   { id: 'start', group: 'Start', type: 'start' },
   { id: 'timer', group: '1 Minutt', type: 'timer' },
-  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg?v=2', answer: 'Paris, Frankrike 🇫🇷' },
-  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpg?v=2', answer: 'London, Storbritannia 🇬🇧' },
-  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg?v=2', answer: 'Roma, Italia 🇮🇹' },
-  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg?v=2', answer: 'Sydney, Australia 🇦🇺' },
-  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg?v=2', answer: 'New York, USA 🇺🇸' },
+  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg?v=3', answer: 'Paris, Frankrike 🇫🇷' },
+  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpg?v=3', answer: 'London, Storbritannia 🇬🇧' },
+  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg?v=3', answer: 'Roma, Italia 🇮🇹' },
+  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg?v=3', answer: 'Sydney, Australia 🇦🇺' },
+  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg?v=3', answer: 'New York, USA 🇺🇸' },
   {
     id: 'celeb-1',
     group: 'Kjendiser',
@@ -142,7 +142,7 @@ const NAV_GROUPS = [
 
 // ==================== STATE ====================
 
-const STORAGE_KEY = 'superquiz_state_v1';
+const STORAGE_KEY = 'superquiz_state_v2';
 
 function loadState() {
   try {
@@ -156,9 +156,9 @@ const saved = loadState();
 const state = {
   currentSlide: saved?.currentSlide ?? 0,
   jeopardyUsed: saved?.jeopardyUsed ?? {}, // key: `${catIdx}-${rowIdx}`
-  revealState: saved?.revealState ?? {}, // key: `${slideId}-${tileIdx}`
-  celebRevealed: saved?.celebRevealed ?? {}, // key: `${slideId}-${pairIdx}`
-  finaleStep: saved?.finaleStep ?? 0, // 0: bet only, 1: question, 2: answer
+  revealState: {}, // always starts with all city tiles closed and images hidden
+  celebRevealed: {}, // always starts hidden
+  finaleStep: 0, // always starts at step 0
   teams: saved?.teams ?? [
     { id: 1, name: 'Lag 1', score: 0 },
     { id: 2, name: 'Lag 2', score: 0 },
@@ -167,7 +167,11 @@ const state = {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      currentSlide: state.currentSlide,
+      jeopardyUsed: state.jeopardyUsed,
+      teams: state.teams,
+    }));
   } catch (_) {}
 }
 
@@ -400,6 +404,7 @@ function renderReveal(slide) {
     `;
   }).join('');
 
+  const anyTileRevealed = [0, 1, 2, 3].some(i => !!state.revealState[`${slide.id}-${i}`]);
   const showAnswer = !!state.revealState[`${slide.id}-answer`];
 
   stageEl.innerHTML = `
@@ -407,7 +412,7 @@ function renderReveal(slide) {
       <h2 class="slide-heading">Hvilken by ser du her?</h2>
       <p class="slide-subtitle">By ${slide.index} av ${slide.total} — åpne rutene fra 1 til 4 (det mest kjente landemerket ligger i rute 4!)</p>
       <div class="reveal-stage">
-        <img class="reveal-img" src="${slide.image}" alt="Hva ser du her bilde ${slide.index}" />
+        <img class="reveal-img ${anyTileRevealed ? '' : 'all-hidden'}" id="revealImg" src="${slide.image}" alt="Hvilken by ser du her bilde ${slide.index}" />
         <div class="reveal-grid">${tilesHtml}</div>
       </div>
       ${showAnswer && slide.answer ? `<div class="reveal-answer-pill">Fasit: ${slide.answer}</div>` : ''}
@@ -420,11 +425,13 @@ function renderReveal(slide) {
     </div>
   `;
 
+  const revealImgEl = document.getElementById('revealImg');
+
   stageEl.querySelectorAll('.reveal-tile').forEach(btn => {
     btn.addEventListener('click', () => {
       const i = Number(btn.dataset.tile);
       state.revealState[`${slide.id}-${i}`] = true;
-      saveState();
+      revealImgEl.classList.remove('all-hidden');
       btn.classList.add('revealed');
     });
   });
@@ -435,14 +442,14 @@ function renderReveal(slide) {
     // Progressive reveal: always reveal 1 -> 2 -> 3 -> 4 so landmark (tile 4) comes last
     const pick = hidden[0];
     state.revealState[`${slide.id}-${pick}`] = true;
-    saveState();
+    revealImgEl.classList.remove('all-hidden');
     const el = stageEl.querySelector(`.reveal-tile[data-tile="${pick}"]`);
     if (el) el.classList.add('revealed');
   });
 
   document.getElementById('revealAllBtn').addEventListener('click', () => {
     [0, 1, 2, 3].forEach(i => { state.revealState[`${slide.id}-${i}`] = true; });
-    saveState();
+    revealImgEl.classList.remove('all-hidden');
     stageEl.querySelectorAll('.reveal-tile').forEach(el => el.classList.add('revealed'));
   });
 

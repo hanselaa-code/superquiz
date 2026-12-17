@@ -414,6 +414,10 @@ body {
   object-fit: cover;
   display: block;
   background: #0a0f22;
+  transition: opacity 0.2s ease;
+}
+.reveal-img.all-hidden {
+  opacity: 0;
 }
 .reveal-answer-pill {
   margin-top: 14px;
@@ -429,7 +433,7 @@ body {
 }
 .reveal-grid {
   position: absolute;
-  inset: 0;
+  inset: -1px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;

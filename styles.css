@@ -399,9 +399,9 @@ body {
 /* ==================== SLIDES 3-7: IMAGE REVEAL ==================== */
 .reveal-stage {
   position: relative;
-  width: min(760px, 90vw);
-  aspect-ratio: 16 / 10;
-  max-height: 58vh;
+  width: min(820px, 90vw);
+  aspect-ratio: 16 / 9;
+  max-height: 56vh;
   border-radius: 20px;
   overflow: hidden;
   background: #050814;
@@ -411,9 +411,21 @@ body {
 .reveal-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   display: block;
   background: #0a0f22;
+}
+.reveal-answer-pill {
+  margin-top: 14px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  animation: fadeSlideIn 0.25s ease;
 }
 .reveal-grid {
   position: absolute;

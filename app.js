@@ -46,11 +46,11 @@ const JEOPARDY_DATA = [
 const SLIDES = [
   { id: 'start', group: 'Start', type: 'start' },
   { id: 'timer', group: '1 Minutt', type: 'timer' },
-  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg' },
-  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpeg' },
-  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg' },
-  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg' },
-  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpeg' },
+  { id: 'reveal-1', group: 'Hva ser du?', type: 'reveal', index: 1, total: 5, image: 'assets/reveal1.jpg', answer: 'Fredagstaco! 🌮' },
+  { id: 'reveal-2', group: 'Hva ser du?', type: 'reveal', index: 2, total: 5, image: 'assets/reveal2.jpg', answer: 'Minecraft / Voxel-verden med Creeper 🎮' },
+  { id: 'reveal-3', group: 'Hva ser du?', type: 'reveal', index: 3, total: 5, image: 'assets/reveal3.jpg', answer: 'Vaffel med brunost, syltetøy og rømme 🧇' },
+  { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg', answer: 'Fotballstadion i flomlys ⚽' },
+  { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg', answer: 'En trøtt katt som gjør mattelekser 🐱📐' },
   {
     id: 'celeb-1',
     group: 'Kjendiser',
@@ -400,6 +400,8 @@ function renderReveal(slide) {
     `;
   }).join('');
 
+  const showAnswer = !!state.revealState[`${slide.id}-answer`];
+
   stageEl.innerHTML = `
     <div class="slide-container">
       <h2 class="slide-heading">Hva ser du her?</h2>
@@ -408,9 +410,11 @@ function renderReveal(slide) {
         <img class="reveal-img" src="${slide.image}" alt="Hva ser du her bilde ${slide.index}" />
         <div class="reveal-grid">${tilesHtml}</div>
       </div>
+      ${showAnswer && slide.answer ? `<div class="reveal-answer-pill">Fasit: ${slide.answer}</div>` : ''}
       <div class="controls-row">
         <button class="btn-outline" id="revealOneBtn">Avslør én rute</button>
         <button class="btn-gold" id="revealAllBtn">Vis hele bildet</button>
+        <button class="btn-outline" id="revealAnswerBtn">${showAnswer ? 'Skjul fasit' : 'Vis fasit'}</button>
         <button class="btn-ghost" id="hideAllBtn">Skjul igjen</button>
       </div>
     </div>
@@ -441,10 +445,20 @@ function renderReveal(slide) {
     stageEl.querySelectorAll('.reveal-tile').forEach(el => el.classList.add('revealed'));
   });
 
+  document.getElementById('revealAnswerBtn').addEventListener('click', () => {
+    state.revealState[`${slide.id}-answer`] = !state.revealState[`${slide.id}-answer`];
+    if (state.revealState[`${slide.id}-answer`]) {
+      [0, 1, 2, 3].forEach(i => { state.revealState[`${slide.id}-${i}`] = true; });
+    }
+    saveState();
+    renderReveal(slide);
+  });
+
   document.getElementById('hideAllBtn').addEventListener('click', () => {
     [0, 1, 2, 3].forEach(i => { delete state.revealState[`${slide.id}-${i}`]; });
+    delete state.revealState[`${slide.id}-answer`];
     saveState();
-    stageEl.querySelectorAll('.reveal-tile').forEach(el => el.classList.remove('revealed'));
+    renderReveal(slide);
   });
 }
 

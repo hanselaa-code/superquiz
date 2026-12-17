@@ -139,12 +139,12 @@ const RANKING_CATEGORIES = [
     leftLabel: '1. plass (Mest innspilt)',
     rightLabel: '6. plass (Minst av disse)',
     items: [
-      { id: 'm1', rank: 1, name: 'Spider-Man: Brand New Day', stat: '~2,54 mrd. $', emoji: '🕷️', c1: '#b91c1c', c2: '#1d4ed8', tag: 'SONY / MARVEL' },
-      { id: 'm2', rank: 2, name: 'The Odyssey', stat: '~1,81 mrd. $', emoji: '⛵', c1: '#92400e', c2: '#1e3a8a', tag: 'CHRISTOPHER NOLAN' },
-      { id: 'm3', rank: 3, name: 'Toy Story 5', stat: '~1,15 mrd. $', emoji: '🤠', c1: '#d97706', c2: '#0284c7', tag: 'DISNEY / PIXAR' },
-      { id: 'm4', rank: 4, name: 'Michael', stat: '~1,03 mrd. $', emoji: '🎤', c1: '#7e22ce', c2: '#111827', tag: 'BIOPIC' },
-      { id: 'm5', rank: 5, name: 'The Super Mario Galaxy Movie', stat: '~1,01 mrd. $', emoji: '⭐', c1: '#dc2626', c2: '#4f46e5', tag: 'NINTENDO' },
-      { id: 'm6', rank: 6, name: 'The Devil Wears Prada 2', stat: '~693 mill. $', emoji: '👠', c1: '#be123c', c2: '#1f2937', tag: '20TH CENTURY' },
+      { id: 'm1', rank: 1, name: 'Spider-Man: Brand New Day', stat: '~2,54 mrd. $', image: 'assets/rank/movie_spiderman.jpg' },
+      { id: 'm2', rank: 2, name: 'The Odyssey', stat: '~1,81 mrd. $', image: 'assets/rank/movie_odyssey.jpg' },
+      { id: 'm3', rank: 3, name: 'Toy Story 5', stat: '~1,15 mrd. $', image: 'assets/rank/movie_toystory.jpg' },
+      { id: 'm4', rank: 4, name: 'Michael', stat: '~1,03 mrd. $', image: 'assets/rank/movie_michael.jpg' },
+      { id: 'm5', rank: 5, name: 'The Super Mario Galaxy Movie', stat: '~1,01 mrd. $', image: 'assets/rank/movie_mario.jpg' },
+      { id: 'm6', rank: 6, name: 'The Devil Wears Prada 2', stat: '~693 mill. $', image: 'assets/rank/movie_prada.jpg' },
     ],
   },
   {
@@ -154,12 +154,12 @@ const RANKING_CATEGORIES = [
     leftLabel: '1. plass (Mest strømmet)',
     rightLabel: '6. plass',
     items: [
-      { id: 's1', rank: 1, name: 'Bad Bunny', stat: '#1 · 19,5 mrd.+ streams', emoji: '🐰', c1: '#16a34a', c2: '#064e3b', tag: 'SPOTIFY #1' },
-      { id: 's2', rank: 2, name: 'Drake', stat: '#2 globalt', emoji: '🦉', c1: '#ca8a04', c2: '#1e293b', tag: 'HIP-HOP' },
-      { id: 's3', rank: 3, name: 'Taylor Swift', stat: '#3 globalt', emoji: '✨', c1: '#ec4899', c2: '#4c1d95', tag: 'POP' },
-      { id: 's4', rank: 4, name: 'The Weeknd', stat: '#4 globalt', emoji: '🌙', c1: '#dc2626', c2: '#0f172a', tag: 'R&B / POP' },
-      { id: 's5', rank: 5, name: 'BTS', stat: '#5 globalt', emoji: '💜', c1: '#7c3aed', c2: '#1e1b4b', tag: 'K-POP' },
-      { id: 's6', rank: 6, name: 'Justin Bieber', stat: '#6 globalt', emoji: '🎧', c1: '#0284c7', c2: '#1e293b', tag: 'POP' },
+      { id: 's1', rank: 1, name: 'Bad Bunny', stat: '#1 · 19,5 mrd.+ streams', image: 'assets/rank/bad_bunny.jpg' },
+      { id: 's2', rank: 2, name: 'Drake', stat: '#2 globalt', image: 'assets/rank/drake.jpg' },
+      { id: 's3', rank: 3, name: 'Taylor Swift', stat: '#3 globalt', image: 'assets/rank/taylor_swift.jpg' },
+      { id: 's4', rank: 4, name: 'The Weeknd', stat: '#4 globalt', image: 'assets/rank/the_weeknd.jpg' },
+      { id: 's5', rank: 5, name: 'BTS', stat: '#5 globalt', image: 'assets/rank/bts.jpg' },
+      { id: 's6', rank: 6, name: 'Justin Bieber', stat: '#6 globalt', image: 'assets/rank/justin_bieber.jpg' },
     ],
   },
   {
@@ -169,12 +169,12 @@ const RANKING_CATEGORIES = [
     leftLabel: '1. plass (Mest omtalt)',
     rightLabel: '6. plass',
     items: [
-      { id: 'c1', rank: 1, name: 'Taylor Swift', stat: '#1 i 2026', emoji: '📸', c1: '#db2777', c2: '#581c87', tag: 'MUSIKK' },
-      { id: 'c2', rank: 2, name: 'Bad Bunny', stat: '#2 i 2026', emoji: '🌟', c1: '#ea580c', c2: '#7c2d12', tag: 'SUPER BOWL / GALA' },
-      { id: 'c3', rank: 3, name: 'Cristiano Ronaldo', stat: '#3 i 2026', emoji: '⚽', c1: '#b91c1c', c2: '#065f46', tag: 'FOTBALL' },
-      { id: 'c4', rank: 4, name: 'Lionel Messi', stat: '#4 i 2026', emoji: '🏆', c1: '#0284c7', c2: '#1e3a8a', tag: 'FOTBALL' },
-      { id: 'c5', rank: 5, name: 'Beyoncé', stat: '#5 i 2026', emoji: '👑', c1: '#d97706', c2: '#312e81', tag: 'RØD LØPER' },
-      { id: 'c6', rank: 6, name: 'Dua Lipa', stat: '#6 i 2026', emoji: '💎', c1: '#0891b2', c2: '#4c1d95', tag: 'MOTE & MUSIKK' },
+      { id: 'c1', rank: 1, name: 'Taylor Swift', stat: '#1 i 2026', image: 'assets/rank/taylor_swift.jpg' },
+      { id: 'c2', rank: 2, name: 'Bad Bunny', stat: '#2 i 2026', image: 'assets/rank/bad_bunny.jpg' },
+      { id: 'c3', rank: 3, name: 'Cristiano Ronaldo', stat: '#3 i 2026', image: 'assets/rank/ronaldo.jpg' },
+      { id: 'c4', rank: 4, name: 'Lionel Messi', stat: '#4 i 2026', image: 'assets/rank/messi.jpg' },
+      { id: 'c5', rank: 5, name: 'Beyoncé', stat: '#5 i 2026', image: 'assets/rank/beyonce.jpg' },
+      { id: 'c6', rank: 6, name: 'Dua Lipa', stat: '#6 i 2026', image: 'assets/rank/dua_lipa.jpg' },
     ],
   },
   {
@@ -184,12 +184,12 @@ const RANKING_CATEGORIES = [
     leftLabel: '1. plass (Flest mål)',
     rightLabel: '6. plass',
     items: [
-      { id: 'g1', rank: 1, name: 'Harry Kane', stat: '56 mål i 2026', emoji: '⚽', c1: '#dc2626', c2: '#7f1d1d', tag: 'BAYERN · #9' },
-      { id: 'g2', rank: 2, name: 'Kylian Mbappé', stat: '46 mål i 2026', emoji: '⚡', c1: '#1d4ed8', c2: '#1e293b', tag: 'REAL MADRID · #9' },
-      { id: 'g3', rank: 3, name: 'Erling Braut Haaland', stat: '42 mål i 2026', emoji: '🤖', c1: '#38bdf8', c2: '#0c4a6e', tag: 'MAN CITY · #9' },
-      { id: 'g4', rank: 4, name: 'Lionel Messi', stat: '36 mål i 2026', emoji: '🐐', c1: '#ec4899', c2: '#831843', tag: 'INTER MIAMI · #10' },
-      { id: 'g5', rank: 5, name: 'Raphinha', stat: '29 mål i 2026', emoji: '🔥', c1: '#1e40af', c2: '#991b1b', tag: 'BARCELONA · #11' },
-      { id: 'g6', rank: 6, name: 'Lamine Yamal', stat: '24 mål i 2026', emoji: '🌟', c1: '#991b1b', c2: '#1e3a8a', tag: 'BARCELONA · #19' },
+      { id: 'g1', rank: 1, name: 'Harry Kane', stat: '56 mål i 2026', image: 'assets/rank/harry_kane.jpg' },
+      { id: 'g2', rank: 2, name: 'Kylian Mbappé', stat: '46 mål i 2026', image: 'assets/rank/mbappe.jpg' },
+      { id: 'g3', rank: 3, name: 'Erling Braut Haaland', stat: '42 mål i 2026', image: 'assets/rank/haaland.jpg' },
+      { id: 'g4', rank: 4, name: 'Lionel Messi', stat: '36 mål i 2026', image: 'assets/rank/messi.jpg' },
+      { id: 'g5', rank: 5, name: 'Raphinha', stat: '29 mål i 2026', image: 'assets/rank/raphinha.jpg' },
+      { id: 'g6', rank: 6, name: 'Lamine Yamal', stat: '24 mål i 2026', image: 'assets/rank/yamal.jpg' },
     ],
   },
   {
@@ -199,12 +199,12 @@ const RANKING_CATEGORIES = [
     leftLabel: '1. plass (Flest visninger)',
     rightLabel: '6. plass',
     items: [
-      { id: 'n1', rank: 1, name: 'His & Hers', stat: '104,0 mill. visninger', emoji: '🔍', c1: '#b91c1c', c2: '#111827', tag: 'THRILLER' },
-      { id: 'n2', rank: 2, name: 'Bridgerton (Sesong 4)', stat: '100,2 mill. visninger', emoji: '💐', c1: '#0284c7', c2: '#4c1d95', tag: 'DRAMA' },
-      { id: 'n3', rank: 3, name: 'I Will Find You', stat: '63,9 mill. visninger', emoji: '🕵️', c1: '#334155', c2: '#0f172a', tag: 'HARLAN COBEN' },
-      { id: 'n4', rank: 4, name: 'Stranger Things (Sesong 5)', stat: '55,6 mill. visninger', emoji: '🚲', c1: '#991b1b', c2: '#1e1b4b', tag: 'SCI-FI' },
-      { id: 'n5', rank: 5, name: 'One Piece (Sesong 2)', stat: '47,3 mill. visninger', emoji: '🏴‍☠️', c1: '#ea580c', c2: '#0369a1', tag: 'EVENTYR' },
-      { id: 'n6', rank: 6, name: 'The Night Agent (Sesong 3)', stat: '36,1 mill. visninger', emoji: '📞', c1: '#0f766e', c2: '#0f172a', tag: 'ACTION' },
+      { id: 'n1', rank: 1, name: 'His & Hers', stat: '104,0 mill. visninger', image: 'assets/rank/netflix_his_and_hers.jpg' },
+      { id: 'n2', rank: 2, name: 'Bridgerton (Sesong 4)', stat: '100,2 mill. visninger', image: 'assets/rank/netflix_bridgerton.jpg' },
+      { id: 'n3', rank: 3, name: 'I Will Find You', stat: '63,9 mill. visninger', image: 'assets/rank/netflix_i_will_find_you.jpg' },
+      { id: 'n4', rank: 4, name: 'Stranger Things (Sesong 5)', stat: '55,6 mill. visninger', image: 'assets/rank/netflix_stranger_things.jpg' },
+      { id: 'n5', rank: 5, name: 'One Piece (Sesong 2)', stat: '47,3 mill. visninger', image: 'assets/rank/netflix_one_piece.jpg' },
+      { id: 'n6', rank: 6, name: 'The Night Agent (Sesong 3)', stat: '36,1 mill. visninger', image: 'assets/rank/netflix_night_agent.jpg' },
     ],
   },
 ];
@@ -1405,7 +1405,7 @@ function renderRanking() {
     return `
       <div class="rank-card ${statusClass} ${isSel}" draggable="true" data-card-id="${item.id}">
         <div class="rank-card-art">
-          <img src="${buildCardArtSvg(item)}" alt="${escapeHtml(item.name)}" draggable="false" />
+          <img src="${item.image}" alt="${escapeHtml(item.name)}" draggable="false" />
         </div>
         <div class="rank-card-body">
           <div class="rank-card-title">${escapeHtml(item.name)}</div>

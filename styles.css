@@ -1021,17 +1021,19 @@ body {
 
 .rank-card-art {
   width: 100%;
-  height: 92px;
+  height: 118px;
   position: relative;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #0a1026;
 }
 .rank-card-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
 }
 .rank-card-body {

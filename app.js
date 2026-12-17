@@ -188,9 +188,9 @@ const trackAudios = {};
 const trackAnswerShown = {};
 
 // ==================== SPOTIFY PKCE + WEB PLAYBACK SDK ====================
-const SPOTIFY_CLIENT_ID = '8bbc2c536ab74130b5cf337f26197df6';
+const SPOTIFY_CLIENT_ID = 'bfd9cb2f3a86494cbf5cbd75d7c19703';
 const SPOTIFY_SCOPES = 'streaming user-read-email user-read-private user-modify-playback-state user-read-playback-state';
-const SPOTIFY_STORAGE_KEY = 'superquiz_spotify_auth_v1';
+const SPOTIFY_STORAGE_KEY = 'superquiz_spotify_auth_v2';
 const SPOTIFY_CUSTOM_TRACKS_KEY = 'superquiz_spotify_tracks_v2';
 
 let spotifyPlayer = null;

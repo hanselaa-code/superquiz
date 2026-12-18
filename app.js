@@ -4,11 +4,11 @@ const JEOPARDY_DATA = [
   {
     category: 'SPORT',
     questions: [
-      { points: 100, q: 'Denne norske fotballspilleren er spiss for Manchester City.', a: 'Hvem er Erling Braut Haaland?' },
+      { points: 100, q: 'I denne racketsporten roper dommeren «love» når stillingen er null.', a: 'Hva er tennis?' },
       { points: 200, q: 'Så mange poeng gir en Touchdown i amerikansk fotball.', a: 'Hva er 6 poeng?' },
       { points: 300, q: 'Den norske OL-mesteren Karsten Warholm har blitt verdensberømt i denne friidrettsøvelsen.', a: 'Hva er 400 meter hekk?' },
       { points: 400, q: 'Dette landet har vunnet flest VM-gull i fotball for herrer gjennom tidene (5 gull).', a: 'Hva er Brasil?' },
-      { points: 500, q: 'Så langt er et offisielt maratonløp (nærmeste hele kilometer godkjennes).', a: 'Hva er 42 km (42,195 km)?' },
+      { points: 500, q: 'Denne sporten er den eneste i historien som faktisk har blitt spilt på månen (av astronaut Alan Shepard i 1971).', a: 'Hva er golf?' },
     ],
   },
   {
@@ -18,7 +18,7 @@ const JEOPARDY_DATA = [
       { points: 200, q: 'Harry Potter går på denne berømte trolldomsskolen.', a: 'Hva er Galtvort (Hogwarts)?' },
       { points: 300, q: 'Denne superhelten heter egentlig Peter Parker.', a: 'Hvem er Spider-Man?' },
       { points: 400, q: 'Denne skuespilleren spilte hovedrollen i Barbie-filmen fra 2023.', a: 'Hvem er Margot Robbie?' },
-      { points: 500, q: 'Denne filmen fra 2023 handler om fysikeren bak atombomben og vant Oscar for beste film.', a: 'Hva er Oppenheimer?' },
+      { points: 500, q: 'Bare tre filmer i historien deler rekorden på 11 Oscar-statuetter: Titanic, Ben-Hur og den siste filmen i denne fantasy-trilogien.', a: 'Hva er Ringenes herre (Atter en konge)?' },
     ],
   },
   {
@@ -27,8 +27,8 @@ const JEOPARDY_DATA = [
       { points: 100, q: 'Denne planeten i solsystemet kalles «den røde planeten».', a: 'Hva er Mars?' },
       { points: 200, q: 'Vi mennesker puster inn denne gassen som cellene våre er avhengige av for å leve.', a: 'Hva er oksygen (O₂)?' },
       { points: 300, q: 'I denne prosessen bruker planter sollys til å lage sukker og oksygen.', a: 'Hva er fotosyntese?' },
-      { points: 400, q: 'Så mange kamre har menneskehjertet.', a: 'Hva er 4 kamre?' },
-      { points: 500, q: 'Dette er den omtrentlige lyshastigheten i vakuum, målt i kilometer per sekund.', a: 'Hva er ca. 300 000 km/s (299 792 km/s)?' },
+      { points: 400, q: 'Dette grunnstoffet er det eneste metallet som er flytende ved vanlig romtemperatur.', a: 'Hva er kvikksølv (Hg)?' },
+      { points: 500, q: 'Dette smarte havdyret har hele tre hjerter, ni hjerner og blått blod.', a: 'Hva er en blekksprut?' },
     ],
   },
   {
@@ -36,8 +36,8 @@ const JEOPARDY_DATA = [
     questions: [
       { points: 100, q: 'Denne storbyen er hovedstaden i Japan.', a: 'Hva er Tokyo?' },
       { points: 200, q: 'Dette blokkbaserte dataspillet er verdens mest solgte spill gjennom tidene.', a: 'Hva er Minecraft?' },
-      { points: 300, q: 'Så mange fylker har Norge i dag.', a: 'Hva er 15 fylker?' },
-      { points: 400, q: 'Dette er det største verdenshavet på jorda.', a: 'Hva er Stillehavet?' },
+      { points: 300, q: 'Denne norske oppfinnelsen fra 1925, laget av snekkeren Thor Bjørklund på Lillehammer, ligger i nesten hver eneste norske kjøkkenskuff.', a: 'Hva er ostehøvelen?' },
+      { points: 400, q: 'Dette dyret er det eneste pattedyret i verden som kan fly aktivt med vinger (ikke bare glidefly).', a: 'Hva er flaggermus?' },
       { points: 500, q: 'Datamaskiner bruker dette tallsystemet, der alt representeres med bare 0 og 1.', a: 'Hva er det binære tallsystemet (totallssystemet)?' },
     ],
   },

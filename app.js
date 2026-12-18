@@ -4,41 +4,41 @@ const JEOPARDY_DATA = [
   {
     category: 'SPORT',
     questions: [
-      { points: 100, q: 'Hvilken norsk fotballspiller spiller spiss for Manchester City?', a: 'Erling Braut Haaland' },
-      { points: 200, q: 'Hvor mange poeng gir en Touchdown i amerikansk fotball?', a: '6 poeng' },
-      { points: 300, q: 'Hvilken øvelse har den norske OL-mesteren Karsten Warholm blitt verdensberømt i?', a: '400 meter hekk (friidrett)' },
-      { points: 400, q: 'Hvilket land har vunnet flest VM-gull i fotball for herrer gjennom tidene?', a: 'Brasil (5 VM-gull)' },
-      { points: 500, q: 'Hvor langt er et offisielt maratonløp (nærmeste hele kilometer godkjennes)?', a: '42,195 km (42 km)' },
+      { points: 100, q: 'Denne norske fotballspilleren er spiss for Manchester City.', a: 'Hvem er Erling Braut Haaland?' },
+      { points: 200, q: 'Så mange poeng gir en Touchdown i amerikansk fotball.', a: 'Hva er 6 poeng?' },
+      { points: 300, q: 'Den norske OL-mesteren Karsten Warholm har blitt verdensberømt i denne friidrettsøvelsen.', a: 'Hva er 400 meter hekk?' },
+      { points: 400, q: 'Dette landet har vunnet flest VM-gull i fotball for herrer gjennom tidene (5 gull).', a: 'Hva er Brasil?' },
+      { points: 500, q: 'Så langt er et offisielt maratonløp (nærmeste hele kilometer godkjennes).', a: 'Hva er 42 km (42,195 km)?' },
     ],
   },
   {
     category: 'FILM',
     questions: [
-      { points: 100, q: 'Hva heter snømannen som elsker sommer i Disney-filmen Frost (Frozen)?', a: 'Olaf' },
-      { points: 200, q: 'Hva heter trolldomsskolen Harry Potter går på?', a: 'Galtvort (Hogwarts)' },
-      { points: 300, q: 'Hvilken superhelt heter egentlig Peter Parker?', a: 'Spider-Man' },
-      { points: 400, q: 'Hvilken skuespiller spiller hovedrollen som Barbie i Barbie-filmen fra 2023?', a: 'Margot Robbie' },
-      { points: 500, q: 'Hvilken film fra 2023 handler om fysikeren bak atombomben og vant Oscar for beste film?', a: 'Oppenheimer (regi: Christopher Nolan)' },
+      { points: 100, q: 'Denne snømannen elsker sommer i Disney-filmen Frost (Frozen).', a: 'Hvem er Olaf?' },
+      { points: 200, q: 'Harry Potter går på denne berømte trolldomsskolen.', a: 'Hva er Galtvort (Hogwarts)?' },
+      { points: 300, q: 'Denne superhelten heter egentlig Peter Parker.', a: 'Hvem er Spider-Man?' },
+      { points: 400, q: 'Denne skuespilleren spilte hovedrollen i Barbie-filmen fra 2023.', a: 'Hvem er Margot Robbie?' },
+      { points: 500, q: 'Denne filmen fra 2023 handler om fysikeren bak atombomben og vant Oscar for beste film.', a: 'Hva er Oppenheimer?' },
     ],
   },
   {
     category: 'VITENSKAP',
     questions: [
-      { points: 100, q: 'Hvilken planet i solsystemet kalles «den røde planeten»?', a: 'Mars' },
-      { points: 200, q: 'Hvilken gass puster vi mennesker inn som cellene våre er avhengige av for å leve?', a: 'Oksygen (O₂)' },
-      { points: 300, q: 'Hva kalles prosessen der planter bruker sollys til å lage sukker og oksygen?', a: 'Fotosyntese' },
-      { points: 400, q: 'Hvor mange kamre har menneskehjertet?', a: '4 kamre (to forkamre og to hjertekamre)' },
-      { points: 500, q: 'Hva er den omtrentlige lyshastigheten i vakuum (kilometer per sekund)?', a: 'Ca. 300 000 km/s (299 792 km/s)' },
+      { points: 100, q: 'Denne planeten i solsystemet kalles «den røde planeten».', a: 'Hva er Mars?' },
+      { points: 200, q: 'Vi mennesker puster inn denne gassen som cellene våre er avhengige av for å leve.', a: 'Hva er oksygen (O₂)?' },
+      { points: 300, q: 'I denne prosessen bruker planter sollys til å lage sukker og oksygen.', a: 'Hva er fotosyntese?' },
+      { points: 400, q: 'Så mange kamre har menneskehjertet.', a: 'Hva er 4 kamre?' },
+      { points: 500, q: 'Dette er den omtrentlige lyshastigheten i vakuum, målt i kilometer per sekund.', a: 'Hva er ca. 300 000 km/s (299 792 km/s)?' },
     ],
   },
   {
     category: 'LETT BLANDING',
     questions: [
-      { points: 100, q: 'Hva er hovedstaden i Japan?', a: 'Tokyo' },
-      { points: 200, q: 'Hvilket dataspill er verdens mest solgte spill gjennom tidene?', a: 'Minecraft' },
-      { points: 300, q: 'Hvor mange fylker har Norge i dag?', a: '15 fylker' },
-      { points: 400, q: 'Hvilket verdenshav er det største på jorda?', a: 'Stillehavet' },
-      { points: 500, q: 'Hva kalles tallsystemet datamaskiner bruker, der alt representeres med bare 0 og 1?', a: 'Det binære tallsystemet (totallssystemet)' },
+      { points: 100, q: 'Denne storbyen er hovedstaden i Japan.', a: 'Hva er Tokyo?' },
+      { points: 200, q: 'Dette blokkbaserte dataspillet er verdens mest solgte spill gjennom tidene.', a: 'Hva er Minecraft?' },
+      { points: 300, q: 'Så mange fylker har Norge i dag.', a: 'Hva er 15 fylker?' },
+      { points: 400, q: 'Dette er det største verdenshavet på jorda.', a: 'Hva er Stillehavet?' },
+      { points: 500, q: 'Datamaskiner bruker dette tallsystemet, der alt representeres med bare 0 og 1.', a: 'Hva er det binære tallsystemet (totallssystemet)?' },
     ],
   },
 ];
@@ -975,7 +975,7 @@ function renderJeopardy() {
       <div class="jeopardy-header-row">
         <div>
           <h2 class="slide-heading" style="text-align:left; margin-bottom:2px">JEOPARDY</h2>
-          <div class="jeopardy-progress">${usedCount} / 20 spørsmål besvart</div>
+          <div class="jeopardy-progress">${usedCount} / 20 besvart · Svaret står på skjermen — svar som et spørsmål («Hva er… / Hvem er…»)</div>
         </div>
         <button class="btn-outline" id="resetBoardBtn">↺ Nullstill brett</button>
       </div>

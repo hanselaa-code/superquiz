@@ -4,11 +4,11 @@ const JEOPARDY_DATA = [
   {
     category: 'SPORT',
     questions: [
-      { points: 100, q: 'I denne racketsporten roper dommeren «love» når stillingen er null.', a: 'Hva er tennis?' },
+      { points: 100, q: 'I denne sporten kan man få albatross.', a: 'Hva er golf?' },
       { points: 200, q: 'Så mange poeng gir en Touchdown i amerikansk fotball.', a: 'Hva er 6 poeng?' },
       { points: 300, q: 'Den norske OL-mesteren Karsten Warholm har blitt verdensberømt i denne friidrettsøvelsen.', a: 'Hva er 400 meter hekk?' },
       { points: 400, q: 'Dette landet har vunnet flest VM-gull i fotball for herrer gjennom tidene (5 gull).', a: 'Hva er Brasil?' },
-      { points: 500, q: 'Denne sporten er den eneste i historien som faktisk har blitt spilt på månen (av astronaut Alan Shepard i 1971).', a: 'Hva er golf?' },
+      { points: 500, q: 'I denne olympiske vinteridretten aker utøverne med hodet først på magen ned en isbane i over 130 km/t.', a: 'Hva er skeleton?' },
     ],
   },
   {

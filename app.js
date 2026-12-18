@@ -52,6 +52,21 @@ const SLIDES = [
   { id: 'reveal-4', group: 'Hva ser du?', type: 'reveal', index: 4, total: 5, image: 'assets/reveal4.jpg?v=4', answer: 'Sydney, Australia 🇦🇺', revealOrder: [2, 1, 0, 3] },
   { id: 'reveal-5', group: 'Hva ser du?', type: 'reveal', index: 5, total: 5, image: 'assets/reveal5.jpg?v=4', answer: 'New York, USA 🇺🇸', revealOrder: [2, 1, 0, 3] },
   {
+    id: 'julemusikk',
+    group: 'Julemusikk',
+    type: 'music',
+    heading: '🎄 Julemusikk',
+    subtitle: 'Hvilken artist synger? 200 poeng pr. riktig artist — klikk på et spor for å spille av',
+    tracks: [
+      { num: 1, label: 'Nummer 1', spotifyQuery: 'All I Want for Christmas Is You Mariah Carey', answer: 'Mariah Carey 🎄' },
+      { num: 2, label: 'Nummer 2', spotifyQuery: 'Last Christmas Wham', answer: 'Wham! (George Michael) ❄️' },
+      { num: 3, label: 'Nummer 3', spotifyQuery: 'Santa Tell Me Ariana Grande', answer: 'Ariana Grande 🎅' },
+      { num: 4, label: 'Nummer 4', spotifyQuery: 'Mistletoe Justin Bieber', answer: 'Justin Bieber 🌟' },
+      { num: 5, label: 'Nummer 5', spotifyQuery: 'Snowman Sia', answer: 'Sia ⛄' },
+      { num: 6, label: 'Nummer 6', spotifyQuery: 'It\'s Beginning to Look a Lot Like Christmas Michael Buble', answer: 'Michael Bublé 🎤' },
+    ],
+  },
+  {
     id: 'celeb-1',
     group: 'Kjendiser',
     type: 'celeb',
@@ -111,6 +126,8 @@ const SLIDES = [
     id: 'music',
     group: 'Filmmusikk',
     type: 'music',
+    heading: '🎵 Filmmusikk',
+    subtitle: '200 poeng pr. riktig film — klikk på et spor for å spille av',
     tracks: [
       { num: 1, label: 'Nummer 1', spotifyQuery: "He's a Pirate Klaus Badelt", answer: 'Pirates of the Caribbean 🏴‍☠️' },
       { num: 2, label: 'Nummer 2', spotifyQuery: "Hedwig's Theme John Williams", answer: 'Harry Potter ⚡' },
@@ -213,11 +230,12 @@ const NAV_GROUPS = [
   { label: 'Start', slideIndex: 0 },
   { label: '1 Minutt', slideIndex: 1 },
   { label: 'Hva ser du?', slideIndex: 2 },
-  { label: 'Kjendiser', slideIndex: 7 },
-  { label: 'Jeopardy', slideIndex: 12 },
-  { label: 'Filmmusikk', slideIndex: 13 },
-  { label: 'Rangering', slideIndex: 14 },
-  { label: 'Finale', slideIndex: 15 },
+  { label: 'Julemusikk', slideIndex: 7 },
+  { label: 'Kjendiser', slideIndex: 8 },
+  { label: 'Jeopardy', slideIndex: 13 },
+  { label: 'Filmmusikk', slideIndex: 14 },
+  { label: 'Rangering', slideIndex: 15 },
+  { label: 'Finale', slideIndex: 16 },
 ];
 
 // ==================== STATE ====================
@@ -316,14 +334,18 @@ function loadCustomSpotifyTracks() {
   } catch (_) { return {}; }
 }
 
-function saveCustomSpotifyTrack(num, data) {
+function getTrackKey(slideId, num) {
+  return `${slideId}-${num}`;
+}
+
+function saveCustomSpotifyTrack(trackKey, data) {
   const all = loadCustomSpotifyTracks();
-  all[num] = data;
+  all[trackKey] = data;
   localStorage.setItem(SPOTIFY_CUSTOM_TRACKS_KEY, JSON.stringify(all));
 }
 
-function getEffectiveTrack(baseTrack) {
-  const custom = loadCustomSpotifyTracks()[baseTrack.num];
+function getEffectiveTrack(slideId, baseTrack) {
+  const custom = loadCustomSpotifyTracks()[getTrackKey(slideId, baseTrack.num)];
   return custom ? { ...baseTrack, ...custom } : baseTrack;
 }
 
@@ -345,6 +367,7 @@ async function loginWithSpotify() {
   const verifier = generateRandomString(64);
   const challenge = await sha256Base64Url(verifier);
   sessionStorage.setItem('spotify_pkce_verifier', verifier);
+  sessionStorage.setItem('spotify_return_slide', String(state.currentSlide));
 
   const params = new URLSearchParams({
     client_id: SPOTIFY_CLIENT_ID,
@@ -392,7 +415,8 @@ async function handleSpotifyCallback() {
         refresh_token: data.refresh_token,
         expires_at: Date.now() + (data.expires_in - 60) * 1000,
       });
-      state.currentSlide = 13; // Jump straight to Filmmusikk after login
+      const returnIdx = Number(sessionStorage.getItem('spotify_return_slide'));
+      state.currentSlide = Number.isFinite(returnIdx) && returnIdx >= 0 && returnIdx < SLIDES.length ? returnIdx : 14;
       saveState();
       initSpotifyPlayer();
       render();
@@ -505,9 +529,9 @@ function stopSpotify() {
   }
 }
 
-async function resolveSpotifyTrackUri(track) {
+async function resolveSpotifyTrackUri(trackKey, track) {
   if (track.spotifyUri) return track.spotifyUri;
-  if (spotifyResolvedUris[track.num]) return spotifyResolvedUris[track.num];
+  if (spotifyResolvedUris[trackKey]) return spotifyResolvedUris[trackKey];
   const token = await getValidSpotifyToken();
   if (!token) throw new Error('Mangler Spotify-token (prøv å logge inn på nytt)');
   const res = await fetch(`https://api.spotify.com/v1/search?q=${encodeURIComponent(track.spotifyQuery)}&type=track&limit=1`, {
@@ -520,7 +544,7 @@ async function resolveSpotifyTrackUri(track) {
   const data = await res.json();
   const uri = data?.tracks?.items?.[0]?.uri || null;
   if (!uri) throw new Error(`Fant ingen låt for "${track.spotifyQuery}"`);
-  spotifyResolvedUris[track.num] = uri;
+  spotifyResolvedUris[trackKey] = uri;
   return uri;
 }
 
@@ -543,7 +567,8 @@ function syncAllTrackCards() {
   const slide = SLIDES[state.currentSlide];
   if (!slide || slide.type !== 'music') return;
   slide.tracks.forEach(baseT => {
-    const t = getEffectiveTrack(baseT);
+    const tKey = getTrackKey(slide.id, baseT.num);
+    const t = getEffectiveTrack(slide.id, baseT);
     const card = document.getElementById(`trackCard-${t.num}`);
     if (!card) return;
     const playBtn = card.querySelector(`[data-play="${t.num}"]`);
@@ -551,20 +576,20 @@ function syncAllTrackCards() {
     const timeEl = document.getElementById(`trackTime-${t.num}`);
 
     if (t.spotifyUri || t.spotifyQuery) {
-      const isPlaying = activeAudio === 'spotify' && activeTrackNum === t.num && spotifyIsPlaying;
+      const isPlaying = activeAudio === 'spotify' && activeTrackNum === tKey && spotifyIsPlaying;
       card.classList.toggle('playing', isPlaying);
       playBtn.textContent = isPlaying ? '⏸' : '▶';
-      if (activeTrackNum === t.num && spotifyDurMs > 0) {
+      if (activeTrackNum === tKey && spotifyDurMs > 0) {
         timeEl.textContent = `${formatAudioTime(spotifyPosMs / 1000)} / ${formatAudioTime(spotifyDurMs / 1000)}`;
         seek.value = (spotifyPosMs / spotifyDurMs) * 100;
       }
-    } else if (trackAudios[t.num]) {
-      const audio = trackAudios[t.num];
+    } else if (trackAudios[tKey]) {
+      const audio = trackAudios[tKey];
       const dur = audio.duration || 0;
       const cur = audio.currentTime || 0;
       timeEl.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
       if (dur > 0) seek.value = (cur / dur) * 100;
-      const isPlaying = !audio.paused && activeTrackNum === t.num;
+      const isPlaying = !audio.paused && activeTrackNum === tKey;
       card.classList.toggle('playing', isPlaying);
       playBtn.textContent = isPlaying ? '⏸' : '▶';
     }
@@ -676,6 +701,7 @@ function renderStart() {
         <div class="hero-rounds">
           <span class="hero-round-chip">⏱️ 1 Minutt</span>
           <span class="hero-round-chip">🖼️ Hva ser du her?</span>
+          <span class="hero-round-chip">🎄 Julemusikk</span>
           <span class="hero-round-chip">🎭 Hvilke kjendiser?</span>
           <span class="hero-round-chip">🏆 Jeopardy 100–500</span>
           <span class="hero-round-chip">🎵 Filmmusikk</span>
@@ -1053,9 +1079,10 @@ function renderMusic(slide) {
   const isReady = !!spotifyDeviceId;
 
   const cardsHtml = slide.tracks.map(baseT => {
-    const t = getEffectiveTrack(baseT);
+    const tKey = getTrackKey(slide.id, baseT.num);
+    const t = getEffectiveTrack(slide.id, baseT);
     const isSpotify = !!(t.spotifyUri || t.spotifyQuery);
-    const isAnsShown = !!trackAnswerShown[t.num];
+    const isAnsShown = !!trackAnswerShown[tKey];
     return `
     <div class="track-card" id="trackCard-${t.num}">
       <div class="track-top">
@@ -1088,8 +1115,8 @@ function renderMusic(slide) {
 
   stageEl.innerHTML = `
     <div class="slide-container">
-      <h2 class="slide-heading">🎵 Filmmusikk</h2>
-      <p class="slide-subtitle">200 poeng pr. riktig film — klikk på et spor for å spille av</p>
+      <h2 class="slide-heading">${escapeHtml(slide.heading || '🎵 Filmmusikk')}</h2>
+      <p class="slide-subtitle">${escapeHtml(slide.subtitle || '200 poeng pr. riktig film — klikk på et spor for å spille av')}</p>
       <div class="spotify-bar">
         <div class="spotify-status">
           <span class="spotify-dot ${isReady ? 'connected' : ''}"></span>
@@ -1112,7 +1139,8 @@ function renderMusic(slide) {
   if (logoutBtn) logoutBtn.addEventListener('click', clearSpotifyAuth);
 
   slide.tracks.forEach(baseT => {
-    const t = getEffectiveTrack(baseT);
+    const tKey = getTrackKey(slide.id, baseT.num);
+    const t = getEffectiveTrack(slide.id, baseT);
     const isSpotify = !!(t.spotifyUri || t.spotifyQuery);
     const card = document.getElementById(`trackCard-${t.num}`);
     const playBtn = card.querySelector(`[data-play="${t.num}"]`);
@@ -1123,19 +1151,19 @@ function renderMusic(slide) {
 
     if (ansBtn) {
       ansBtn.addEventListener('click', () => {
-        trackAnswerShown[t.num] = !trackAnswerShown[t.num];
+        trackAnswerShown[tKey] = !trackAnswerShown[tKey];
         renderMusic(slide);
       });
     }
 
     if (editBtn) {
       editBtn.addEventListener('click', () => {
-        const input = prompt(`Lim inn Spotify-lenke eller søk etter sang for ${t.label} (f.eks. "Hedwig's Theme Harry Potter"):`, t.spotifyUri || t.spotifyQuery || '');
+        const input = prompt(`Lim inn Spotify-lenke eller søk etter sang for ${t.label}:`, t.spotifyUri || t.spotifyQuery || '');
         if (!input || !input.trim()) return;
-        const ans = prompt('Skriv inn fasit (filmnavn):', t.answer || '') ?? '';
+        const ans = prompt('Skriv inn fasit:', t.answer || '') ?? '';
         const parsed = parseSpotifyInput(input);
-        delete spotifyResolvedUris[t.num];
-        saveCustomSpotifyTrack(t.num, { ...parsed, answer: ans.trim() || 'Ukjent fasit' });
+        delete spotifyResolvedUris[tKey];
+        saveCustomSpotifyTrack(tKey, { ...parsed, answer: ans.trim() || 'Ukjent fasit' });
         renderMusic(slide);
       });
     }
@@ -1151,7 +1179,6 @@ function renderMusic(slide) {
             setSpotifyStatus('Spotify-spilleren kobler seg til — vent et par sekunder og prøv igjen!');
             return;
           }
-          // CRITICAL: Unlock browser audio element synchronously on user click
           if (typeof spotifyPlayer.activateElement === 'function') {
             await spotifyPlayer.activateElement();
           }
@@ -1160,7 +1187,7 @@ function renderMusic(slide) {
             activeAudio.pause();
             activeAudio = null;
           }
-          if (activeAudio === 'spotify' && activeTrackNum === t.num) {
+          if (activeAudio === 'spotify' && activeTrackNum === tKey) {
             if (spotifyIsPlaying) {
               await spotifyPlayer.pause();
               spotifyIsPlaying = false;
@@ -1180,9 +1207,9 @@ function renderMusic(slide) {
             setSpotifyStatus('Økten utløp — logg inn med Spotify på nytt');
             return;
           }
-          const uri = await resolveSpotifyTrackUri(t);
+          const uri = await resolveSpotifyTrackUri(tKey, t);
           activeAudio = 'spotify';
-          activeTrackNum = t.num;
+          activeTrackNum = tKey;
           spotifyCurrentUri = uri;
 
           const startPlay = () => fetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(spotifyDeviceId)}`, {
@@ -1196,7 +1223,6 @@ function renderMusic(slide) {
 
           let playRes = await startPlay();
           if (playRes.status === 404) {
-            // Transfer playback to browser device first, then retry
             await fetch('https://api.spotify.com/v1/me/player', {
               method: 'PUT',
               headers: {
@@ -1240,7 +1266,7 @@ function renderMusic(slide) {
       });
 
       restartBtn.addEventListener('click', () => {
-        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === t.num) {
+        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === tKey) {
           spotifyPlayer.seek(0);
           spotifyPosMs = 0;
           syncAllTrackCards();
@@ -1248,7 +1274,7 @@ function renderMusic(slide) {
       });
 
       seek.addEventListener('input', () => {
-        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === t.num && spotifyDurMs > 0) {
+        if (spotifyPlayer && activeAudio === 'spotify' && activeTrackNum === tKey && spotifyDurMs > 0) {
           const pos = Math.floor((Number(seek.value) / 100) * spotifyDurMs);
           spotifyPlayer.seek(pos);
           spotifyPosMs = pos;
@@ -1257,16 +1283,16 @@ function renderMusic(slide) {
       return;
     }
 
-    if (!trackAudios[t.num]) {
-      trackAudios[t.num] = new Audio(t.src);
-      trackAudios[t.num].preload = 'metadata';
+    if (!trackAudios[tKey]) {
+      trackAudios[tKey] = new Audio(t.src);
+      trackAudios[tKey].preload = 'metadata';
     }
-    const audio = trackAudios[t.num];
+    const audio = trackAudios[tKey];
 
     audio.onloadedmetadata = syncAllTrackCards;
     audio.ontimeupdate = syncAllTrackCards;
     audio.onended = () => {
-      if (activeTrackNum === t.num) {
+      if (activeTrackNum === tKey) {
         activeAudio = null;
         activeTrackNum = null;
       }
@@ -1281,7 +1307,7 @@ function renderMusic(slide) {
       }
       if (audio.paused) {
         activeAudio = audio;
-        activeTrackNum = t.num;
+        activeTrackNum = tKey;
         audio.play().catch(() => {});
       } else {
         audio.pause();
